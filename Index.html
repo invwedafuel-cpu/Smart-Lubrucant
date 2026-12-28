@@ -692,6 +692,44 @@ h3 {font-size:17px!important}
   .tablewrap td {font-size:12px!important}
 }
 
+  
+/* ===== Readability, stock table and approval UI refinements ===== */
+body,button,input,select,textarea {font-size:14px}
+.top span {font-size:15px!important}
+aside button,aside .nav-link {font-size:13px!important;line-height:1.45;padding:12px 14px}
+main h2 {font-size:25px!important}
+main h3 {font-size:16px!important}
+.card {font-size:14px}
+.card small {font-size:12px!important}
+.tablewrap {width:100%;overflow-x:auto}
+.tablewrap table {min-width:760px;width:100%;border-collapse:separate;border-spacing:0}
+.tablewrap th {font-size:13px!important;font-weight:700;padding:12px 13px!important;white-space:nowrap}
+.tablewrap td {font-size:13px!important;padding:11px 13px!important;line-height:1.45}
+.tablewrap .filter-toggle {font-size:14px!important;padding:3px 5px}
+.tablewrap .colfilter {font-size:12px!important;padding:8px 9px;min-width:85px}
+.stock-tabs {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 12px}
+.stock-tabs .btn {font-size:13px!important;font-weight:700;padding:10px 16px;min-height:39px}
+.stock-note {font-size:13px!important;line-height:1.5;margin:4px 0 12px}
+.approval-panel {padding:18px!important;border:1px solid #29394f!important;background:linear-gradient(145deg,#141f2e,#101927)!important}
+.approval-panel h3 {font-size:16px!important;margin:0 0 13px}
+.approval-panel>.head-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0!important}
+.approval-panel input {box-sizing:border-box;width:min(360px,100%);min-width:230px;min-height:42px;padding:10px 13px!important;border-radius:9px!important;background:#0b1421!important;color:#e7edf7!important;border:1px solid #34465e!important;font-size:14px!important}
+.approval-panel input::placeholder {color:#8192a9!important}
+.approval-panel>.head-actions .btn {min-height:42px;padding:10px 18px!important;font-size:13px!important;font-weight:700;white-space:nowrap}
+#approvalResultIssued,#approvalResultReceived,#approvalResultTransfer {margin-top:16px}
+#approvalResultIssued .gridform,#approvalResultReceived .gridform,#approvalResultTransfer .gridform {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:15px;background:#0d1725;border:1px solid #2a3a50;border-radius:10px;margin:12px 0}
+#approvalResultIssued .gridform small,#approvalResultReceived .gridform small,#approvalResultTransfer .gridform small {font-size:12px!important}
+#approvalResultIssued .gridform b,#approvalResultReceived .gridform b,#approvalResultTransfer .gridform b {font-size:14px!important}
+#approvalResultIssued .head-actions,#approvalResultReceived .head-actions,#approvalResultTransfer .head-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#approvalResultIssued .btn,#approvalResultReceived .btn,#approvalResultTransfer .btn {font-size:13px!important;min-height:40px;padding:10px 16px}
+@media(max-width:600px) {
+ .approval-panel>.head-actions {display:flex;flex-direction:column;align-items:stretch}
+ .approval-panel input,.approval-panel>.head-actions .btn {width:100%;min-width:0}
+ .tablewrap th {font-size:12px!important}
+ .tablewrap td {font-size:12px!important}
+ .tablewrap table {min-width:680px}
+}
+
   </style>
 </head>
 
@@ -1664,6 +1702,7 @@ function renderStock() {
     });
   }
 
+  // ALL STOCK deliberately hides Transfer In/Out columns.
   const cols = [
     ['Item_Number','Item Number'],
     ['Item_Description','Item Description'],
@@ -1672,7 +1711,7 @@ function renderStock() {
     ['UoM','UoM'],
     ['Received','Received (+)'],
     ['Issued','Issued (-)'],
-    ...(stockStorageSelected === 'ALL STOCK' ? [] : [
+    ...(String(stockStorageSelected).trim().toUpperCase() === 'ALL STOCK' ? [] : [
       ['Transfer_In','Transfer In (+)'],
       ['Transfer_Out','Transfer Out (-)']
     ]),
@@ -2129,20 +2168,19 @@ function renderApprovalResult(module,result){
 }
 function reviewSearchedTransaction(module,reference,decision){
   if(!confirm((decision==='APPROVED'?'Approve':'Reject')+' seluruh item transaksi '+reference+'?'))return;
+  const pageBefore=document.querySelector('.page.active');
+  const pageId=pageBefore?pageBefore.id:module;
   const target=$('approvalResult'+module);
   if(target) target.querySelectorAll('[data-decision]').forEach(b=>{b.disabled=true;b.textContent='Memproses...';});
   server('reviewTransactionByReference',[module,reference,decision],r=>{
     toast(r.message||'Status diperbarui.');
     refresh(()=>{
+      // Keep the current module and its dark visual theme after approval refresh.
+      document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===pageId));
+      document.querySelectorAll('aside button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===pageId));
       const input=$('approvalRef'+module);
       if(input) input.value=reference;
       searchApproval(module);
-      const active=document.querySelector('.page.active');
-      if(active && active.id!==module){
-        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-        $(module).classList.add('active');
-        document.querySelectorAll('aside button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===module));
-      }
     },false);
   });
 }

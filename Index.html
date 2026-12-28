@@ -730,6 +730,22 @@ main h3 {font-size:16px!important}
  .tablewrap table {min-width:680px}
 }
 
+  
+/* ===== Click-to-show / hide navigation sidebar ===== */
+.top-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.sidebar-toggle{display:grid;place-items:center;width:40px;height:38px;flex:0 0 40px;border:1px solid #45617f;border-radius:9px;background:#203b5d;color:#fff;font-size:21px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
+.sidebar-toggle:hover{background:#31577f;transform:translateY(-1px)}
+#appLayout #nav{width:220px;min-width:220px;opacity:1;overflow-x:hidden;transition:width .24s ease,min-width .24s ease,padding .24s ease,opacity .18s ease}
+#appLayout.nav-hidden #nav{width:0;min-width:0;padding-left:0;padding-right:0;opacity:0;pointer-events:none}
+#appLayout main{transition:padding .24s ease}
+@media(max-width:520px){
+ #appLayout{display:flex}
+ #appLayout #nav{width:220px;min-width:220px;position:fixed;left:0;top:58px;bottom:0;z-index:30;overflow-y:auto;box-shadow:12px 0 30px #0004;transition:transform .24s ease,width .24s ease}
+ #appLayout.nav-hidden #nav{width:220px;min-width:220px;padding:16px 10px;opacity:1;transform:translateX(-105%);pointer-events:none}
+ #appLayout main{width:100%;min-width:0}
+ .top-brand{gap:8px}.sidebar-toggle{width:36px;height:35px;flex-basis:36px}
+}
+
   </style>
 </head>
 
@@ -758,11 +774,11 @@ main h3 {font-size:16px!important}
 
 <!-- TOP BAR -->
 <div class="top">
-  <span>SMART LUBRICANT INVENTORY</span>
+  <div class="top-brand"><button type="button" class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Tampilkan atau sembunyikan menu" title="Tampilkan / sembunyikan menu"><span>☰</span></button><span>SMART LUBRICANT INVENTORY</span></div>
   <div class="top-tools"><div class="top-search"><span>⌕</span><input id="globalSearch" placeholder="Search item, brand, transaction..." oninput="searchDashboard(this.value)"></div><button class="top-notify" onclick="showNotifications()" title="Notifications">♧ <b id="notificationCount">0</b></button><div class="top-profile"><span class="profile-avatar">SL</span><span><b id="topUser">User</b><small id="topRole">Inventory</small></span></div><button class="btn gray" onclick="changeMyPasswordUI()" style="font-size:11px">Ubah Password</button></div>
 </div>
 
-<div class="layout">
+<div class="layout nav-hidden" id="appLayout">
 
   <!-- NAVIGATION -->
   <aside id="nav">
@@ -1276,6 +1292,16 @@ function refresh(onComplete, showMessage=true) {
 /* =====================================================
    NAVIGATION
 ===================================================== */
+function toggleSidebar(){
+  const layout=$('appLayout');
+  if(!layout)return;
+  const hidden=layout.classList.toggle('nav-hidden');
+  const button=document.querySelector('.sidebar-toggle');
+  if(button){
+    button.setAttribute('aria-expanded',String(!hidden));
+    button.title=hidden?'Tampilkan menu':'Sembunyikan menu';
+  }
+}
 
 $('nav').addEventListener('click', e => {
   const b = e.target.closest('button[data-page]');

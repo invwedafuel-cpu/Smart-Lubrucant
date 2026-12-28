@@ -121,10 +121,20 @@ function loginUser(username, password) {
   }
 
   const token = id_();
+  const session = {
+    user: u.User_Name,
+    role: u.Role,
+    expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000
+  };
 
+  // Keep the session server-side for 30 days so browser restarts do not force login.
+  PropertiesService.getScriptProperties().setProperty(
+    'inv_session_' + token,
+    JSON.stringify(session)
+  );
   CacheService.getScriptCache().put(
     'inv_session_' + token,
-    JSON.stringify({ user: u.User_Name, role: u.Role }),
+    JSON.stringify(session),
     21600
   );
 
@@ -137,7 +147,10 @@ function loginUser(username, password) {
 }
 
 function logoutUser(token) {
-  if (token) CacheService.getScriptCache().remove('inv_session_' + token);
+  if (token) {
+    CacheService.getScriptCache().remove('inv_session_' + token);
+    PropertiesService.getScriptProperties().deleteProperty('inv_session_' + token);
+  }
   return { ok: true };
 }
 
@@ -146,13 +159,24 @@ function requireAuth_(token) {
     throw new Error('Sesi login berakhir. Silakan login kembali.');
   }
 
-  const raw = CacheService.getScriptCache().get('inv_session_' + token);
+  const key = 'inv_session_' + token;
+  const props = PropertiesService.getScriptProperties();
+  let raw = props.getProperty(key);
 
+  // Backward compatibility for tokens issued before persistent sessions were enabled.
+  if (!raw) raw = CacheService.getScriptCache().get(key);
   if (!raw) {
     throw new Error('Sesi login berakhir. Silakan login kembali.');
   }
 
-  return JSON.parse(raw);
+  const session = JSON.parse(raw);
+  if (session.expiresAt && Date.now() > Number(session.expiresAt)) {
+    props.deleteProperty(key);
+    CacheService.getScriptCache().remove(key);
+    throw new Error('Sesi login berakhir. Silakan login kembali.');
+  }
+
+  return session;
 }
 
 function requireAdmin_(token) {

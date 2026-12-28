@@ -1067,6 +1067,16 @@ input,select,textarea,button,option,table,th,td{
  font-variant-numeric:tabular-nums!important;font-weight:600!important;color:#155f86!important;
 }
 
+  
+/* Currency columns - explicit labels and readable Rupiah formatting */
+td.currency-cell{
+ white-space:nowrap!important;text-align:right!important;
+ font-family:'Roboto',Arial,sans-serif!important;
+ font-size:13px!important;font-weight:700!important;
+ color:#17658b!important;font-variant-numeric:tabular-nums!important;
+ padding-left:14px!important;padding-right:14px!important;
+}
+
   </style>
 </head>
 
@@ -1663,9 +1673,18 @@ function table(target, rows, cols, module) {
 
 function formatTableCell(key, value) {
   if (value === null || value === undefined || value === '') return '';
-  const field = String(key || '').toLowerCase();
-  if (field.includes('price') || field.includes('amount') || field.includes('cost') || field.includes('value')) {
-    const raw = typeof value === 'string' ? value.replace(/[^0-9,.-]/g, '').replace(/,/g, '') : value;
+  const field = String(key || '').toLowerCase().replace(/[ _-]/g, '');
+  const isCurrency = field.includes('price') || field.includes('amount') ||
+    field.includes('cost') || field.includes('value') ||
+    field.includes('harga') || field.includes('nilai');
+  if (isCurrency) {
+    let raw = value;
+    if (typeof raw === 'string') {
+      raw = raw.replace(/rp/gi, '').replace(/idr/gi, '').trim();
+      // Sheet numeric values are stored as plain numbers; support Indonesian display strings too.
+      if (/^-?\\d{1,3}(\\.\\d{3})+(,\\d+)?$/.test(raw)) raw = raw.replace(/\\./g, '').replace(',', '.');
+      else raw = raw.replace(/,/g, '');
+    }
     const number = Number(raw);
     if (Number.isFinite(number)) return moneyIDR(number);
   }
@@ -1733,7 +1752,7 @@ function renderTable(target) {
     html += '<tr>';
 
     cols.forEach(c => {
-      html += '<td' + ((String(c[0]).toLowerCase().includes('price') || String(c[0]).toLowerCase().includes('amount') || String(c[0]).toLowerCase().includes('cost') || String(c[0]).toLowerCase().includes('value')) ? ' class="currency-cell"' : '') + '>' + esc(formatTableCell(c[0], r[c[0]])) + '</td>';
+      html += '<td' + ((String(c[0]).toLowerCase().includes('price') || String(c[0]).toLowerCase().includes('amount') || String(c[0]).toLowerCase().includes('cost') || String(c[0]).toLowerCase().includes('value')) ? ' class="currency-cell"' : '') + '>' + esc(formatTableCell(String(c[0]) + ' ' + String(c[1]), r[c[0]])) + '</td>';
     });
 
     if (

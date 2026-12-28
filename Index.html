@@ -1078,6 +1078,60 @@ td.currency-cell{
 }
 
    
+/* Dashboard Overview: modern sticky page header */
+.top {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+}
+#Dashboard .dash-welcome {
+  position: sticky !important;
+  top: 58px !important;
+  z-index: 30 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  margin: -22px -22px 18px !important;
+  padding: 15px 22px 14px !important;
+  background: rgba(235, 247, 251, .97) !important;
+  border-bottom: 1px solid #cfe3ec !important;
+  box-shadow: 0 5px 16px rgba(35, 83, 108, .08) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+#Dashboard .dash-welcome h2 {
+  font-size: 25px !important;
+  line-height: 1.25 !important;
+  color: #244e66 !important;
+  margin: 0 !important;
+}
+#Dashboard .dash-welcome .dash-kicker {
+  margin: 0 0 5px !important;
+  letter-spacing: 2px !important;
+}
+#Dashboard .dash-welcome .dash-subtitle {
+  margin: 5px 0 0 !important;
+  color: #688397 !important;
+  font-size: 12px !important;
+}
+#Dashboard .dash-welcome > .btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  border-radius: 9px !important;
+  padding: 10px 16px !important;
+  box-shadow: 0 3px 8px rgba(35, 83, 108, .12);
+}
+@media(max-width:600px) {
+  #Dashboard .dash-welcome {
+    top: 50px !important;
+    margin-left: -12px !important;
+    margin-right: -12px !important;
+    padding: 12px !important;
+  }
+  #Dashboard .dash-welcome h2 { font-size: 21px !important; }
+}
+
 /* Keep table headers fixed while scrolling; hide only the vertical scrollbar.
    Horizontal scrollbar remains available for wide tables. */
 .tablewrap {

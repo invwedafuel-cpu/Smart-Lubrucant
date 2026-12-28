@@ -1637,7 +1637,10 @@ function server(fn, args, ok) {
 
       if (m.includes('Sesi login')) {
         AUTH_TOKEN = '';
-        try { localStorage.removeItem('smartLubricantAuthToken'); } catch (e) {}
+        try {
+          localStorage.removeItem('smartLubricantAuthToken');
+          sessionStorage.removeItem('smartLubricantAuthToken');
+        } catch (e) {}
         $('loginOverlay').classList.remove('hidden');
         $('loginError').textContent =
           'Sesi berakhir, silakan login kembali.';
@@ -1661,7 +1664,10 @@ function doLogin() {
     .withSuccessHandler(r => {
       AUTH_TOKEN = r.token;
       CURRENT_ROLE = r.role;
-      try { localStorage.setItem('smartLubricantAuthToken', AUTH_TOKEN); } catch (e) {}
+      try {
+        localStorage.setItem('smartLubricantAuthToken', AUTH_TOKEN);
+        sessionStorage.setItem('smartLubricantAuthToken', AUTH_TOKEN);
+      } catch (e) {}
 
       $('loginOverlay').classList.add('hidden');
 
@@ -2925,9 +2931,26 @@ function toggleUser(id, active) {
 // Restore the existing login session after refresh or reopening the browser.
 (function restoreSavedLogin() {
   let savedToken = '';
-  try { savedToken = localStorage.getItem('smartLubricantAuthToken') || ''; } catch (e) {}
+  try {
+    savedToken =
+      localStorage.getItem('smartLubricantAuthToken') ||
+      sessionStorage.getItem('smartLubricantAuthToken') ||
+      '';
+  } catch (e) {}
+
   if (!savedToken) return;
+
   AUTH_TOKEN = savedToken;
+
+  // Keep the login screen hidden while the server validates the saved token.
+  $('loginOverlay').classList.add('hidden');
+
+  // Re-save to both stores so the session survives refresh and browser navigation.
+  try {
+    localStorage.setItem('smartLubricantAuthToken', savedToken);
+    sessionStorage.setItem('smartLubricantAuthToken', savedToken);
+  } catch (e) {}
+
   init();
 })();
 </script>

@@ -419,6 +419,102 @@
         padding: 5px;
       }
     }
+  
+    /* ===== Modern Smart Lubricant visual refresh ===== */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --navy:#10243e; --blue:#2563eb; --bg:#f4f7fb;
+      --line:#e3eaf3; --text:#17263c; --teal:#0f9f9a;
+    }
+    body { font-family:Inter,Arial,sans-serif; background:linear-gradient(135deg,#f4f7fb 0%,#eef3fa 100%); color:var(--text); }
+    .top {
+      min-height:76px; height:auto; padding:14px 28px;
+      background:linear-gradient(110deg,#10243e 0%,#173e66 58%,#087e83 130%);
+      box-shadow:0 5px 22px #10243e24; letter-spacing:.2px;
+    }
+    .top span { display:flex; align-items:center; gap:12px; font-size:16px; font-weight:800; letter-spacing:.8px; }
+    .top span:before {
+      content:"SL"; display:grid; place-items:center; width:40px; height:40px;
+      border-radius:12px; background:#ffffff1c; border:1px solid #ffffff40;
+      color:#fff; font-size:15px; font-weight:800;
+    }
+    .top .btn { background:#ffffff18; border:1px solid #ffffff50; color:#fff; border-radius:10px; padding:10px 14px; }
+    .top .btn:hover { background:#ffffff2c; }
+    .layout { min-height:calc(100vh - 76px); }
+    aside {
+      width:246px; padding:22px 13px; background:linear-gradient(180deg,#10243e,#142f4e);
+      box-shadow:5px 0 22px #10243e0d;
+    }
+    aside:before { content:"WORKSPACE"; display:block; color:#91a8c3; font-size:10px; font-weight:800; letter-spacing:1.6px; padding:0 13px 12px; }
+    aside button, aside .nav-link {
+      padding:12px 14px; margin:4px 0; border-radius:10px; color:#c6d5e7;
+      font-size:13px; font-weight:600; transition:background .18s ease,transform .18s ease;
+    }
+    aside button:hover, aside .nav-link:hover { background:#ffffff14; transform:translateX(2px); }
+    aside button.active { background:linear-gradient(100deg,#2563eb,#168caa); color:white; box-shadow:0 6px 16px #0b6db044; }
+    main { padding:30px clamp(16px,3vw,38px); }
+    h2 { color:#132d4c; font-size:25px; letter-spacing:-.6px; font-weight:800; }
+    h3 { color:#193b60; font-weight:750; }
+    .head { margin-bottom:22px; }
+    .btn { border-radius:9px; padding:10px 15px; font-size:12px; box-shadow:0 2px 5px #0f274410; transition:transform .15s ease,box-shadow .15s ease,filter .15s ease; }
+    .btn:hover { filter:brightness(1.05); transform:translateY(-1px); box-shadow:0 5px 12px #0f27441c; }
+    .btn:active { transform:translateY(0); }
+    .btn.gray { background:#64748b; }
+    .btn.red { background:#dc4c58; }
+    .btn.green { background:#12966f; }
+    .cards { gap:16px; margin:18px 0 24px; }
+    .card {
+      border:1px solid #e5ebf3; border-radius:15px; padding:20px;
+      box-shadow:0 5px 20px #17365d0a; transition:transform .18s ease,box-shadow .18s ease;
+    }
+    .card:hover { transform:translateY(-2px); box-shadow:0 10px 26px #17365d12; }
+    .cards .card { position:relative; overflow:hidden; }
+    .cards .card:after { content:""; position:absolute; right:-24px; top:-28px; width:90px; height:90px; border-radius:50%; background:#2563eb0b; }
+    .card small { color:#718198; font-weight:650; letter-spacing:.2px; }
+    .card strong { color:#173e66; font-size:28px; font-weight:800; letter-spacing:-.8px; }
+    .tablewrap { border:1px solid #e2e9f2; border-radius:13px; box-shadow:0 5px 18px #17365d08; }
+    th { background:#edf3fa; color:#24486e; padding:11px 12px; font-size:10px; letter-spacing:.35px; text-transform:uppercase; }
+    td { padding:9px 12px; font-size:11px; color:#34445a; }
+    tbody tr:nth-child(even) { background:#fafcff; }
+    tbody tr:hover { background:#f0f6ff; }
+    .colfilter { border-radius:7px; padding:7px; background:#fff; }
+    .stock-tabs { margin:14px 0 16px; }
+    .stock-tabs .btn.active { background:linear-gradient(100deg,#173e66,#2563eb); box-shadow:0 4px 12px #2563eb30; }
+    .stock-note { font-size:12px; }
+    .dialog { border:1px solid #e5ebf3; border-radius:18px; box-shadow:0 25px 80px #071b3580; }
+    .field label { font-size:11px; font-weight:700; letter-spacing:.2px; color:#53657d; }
+    .field input,.field select,.detailrow input,.login-box input,#approvalRefIssued,#approvalRefReceived,#approvalRefTransfer {
+      border:1px solid #d6e0ec; border-radius:9px; background:#fbfdff; transition:border-color .15s,box-shadow .15s;
+    }
+    .field input:focus,.field select:focus,.detailrow input:focus,.login-box input:focus,
+    #approvalRefIssued:focus,#approvalRefReceived:focus,#approvalRefTransfer:focus {
+      outline:none; border-color:#4c8bea; box-shadow:0 0 0 3px #2563eb18; background:#fff;
+    }
+    .section { color:#1b4770; padding-bottom:8px; border-bottom:1px solid #e7edf5; }
+    .toast { border-radius:11px; box-shadow:0 10px 30px #071b3533; }
+    .login-overlay { background:radial-gradient(circle at 15% 15%,#1c5275 0%,transparent 35%),linear-gradient(135deg,#0c1e35,#123d5b 65%,#087e83); }
+    .login-box { border:1px solid #ffffff70; border-radius:20px; padding:32px; box-shadow:0 28px 90px #00132670; }
+    .login-box:before { content:"SMART LUBRICANT"; display:block; color:#0c8c91; font-size:10px; font-weight:800; letter-spacing:2px; margin-bottom:12px; }
+    .login-box h2 { font-size:26px; margin-bottom:8px; }
+    .login-box h2:after { content:""; display:block; width:42px; height:4px; border-radius:4px; background:linear-gradient(90deg,#2563eb,#10a5a0); margin-top:14px; }
+    .login-box .btn { margin-top:6px; padding:12px; border-radius:9px; background:linear-gradient(100deg,#2563eb,#087f91); }
+    .login-box .muted { background:#f4f7fb; padding:10px; border-radius:8px; margin-top:16px; }
+    @media(max-width:760px) {
+      aside { width:190px; }
+      main { padding:20px 14px; }
+    }
+    @media(max-width:520px) {
+      .top { min-height:58px; padding:10px 12px; }
+      .top span { font-size:11px; gap:8px; }
+      .top span:before { width:32px; height:32px; border-radius:9px; }
+      aside:before { display:none; }
+      aside { padding:7px; }
+      aside button,aside .nav-link { padding:10px 12px; }
+      main { padding:17px 12px; }
+      h2 { font-size:21px; }
+      .card { padding:15px; }
+    }
+
   </style>
 </head>
 

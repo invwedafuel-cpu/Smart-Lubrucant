@@ -648,6 +648,50 @@
     @media(max-width:600px){.top{height:auto;min-height:58px;flex-wrap:wrap;padding:9px 12px}.top-tools{gap:7px;width:100%}.top-search{min-width:0;flex:1}.top-tools .btn{padding:7px;font-size:9px!important}.dash-grid{grid-template-columns:1fr}.dash-wide{grid-column:auto}.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-card{min-height:100px}.metric-card strong{font-size:21px!important}.money-card strong{font-size:16px!important}.bar-row{grid-template-columns:65px minmax(0,1fr) minmax(0,1fr)}}
 
   .legend-transfer{background:#e5a64b}.transfer-fill{background:#e5a64b}.month-transfer{background:linear-gradient(#f4c16b,#bd7b24)}.bar-row{grid-template-columns:minmax(65px,90px) repeat(3,minmax(0,1fr))}@media(max-width:600px){.bar-row{grid-template-columns:55px repeat(3,minmax(0,1fr))}.bar-pair b{font-size:8px;min-width:17px}}
+  
+/* Readability, search layout and approval stability */
+body {font-size:15px!important;line-height:1.5}
+aside button,aside .nav-link {font-size:14px!important;padding:13px 14px!important}
+main {font-size:14px}
+h2 {font-size:26px!important}
+h3 {font-size:17px!important}
+.btn {font-size:14px!important;padding:10px 16px!important;min-height:40px}
+.btn.mini {font-size:12px!important;min-height:32px;padding:6px 10px!important}
+.tablewrap th {font-size:12px!important;padding:11px 12px!important;line-height:1.4}
+.tablewrap td {font-size:13px!important;padding:10px 12px!important;line-height:1.45}
+.colfilter {font-size:12px!important;min-height:34px;padding:7px 9px!important}
+.stock-note {font-size:13px!important}
+.stock-tabs {gap:10px;margin:15px 0}
+.stock-tabs .btn {min-height:42px;padding:10px 18px!important;font-size:13px!important}
+.head-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.approval-panel {padding:20px!important}
+.approval-panel h3 {margin:0 0 14px}
+.approval-panel .head-actions {display:flex;align-items:stretch;gap:10px;max-width:620px}
+.approval-panel input {
+  flex:1 1 260px;min-width:220px;min-height:44px;padding:10px 14px!important;
+  border-radius:9px!important;font-size:14px!important;line-height:1.4;
+  background:#0d1624!important;color:#e7edf7!important;border:1px solid #34465e!important;
+}
+.approval-panel input::placeholder {font-size:13px;color:#8294ad!important}
+.approval-panel .head-actions .btn {flex:0 0 auto;min-width:130px;min-height:44px}
+.approval-panel [data-decision]:disabled {opacity:.65;cursor:wait}
+#approvalResultIssued,#approvalResultReceived,#approvalResultTransfer {margin-top:14px}
+#approvalResultIssued .gridform,#approvalResultReceived .gridform,#approvalResultTransfer .gridform {
+  gap:12px;padding:14px;background:#0d1725;border:1px solid #2a3a50;border-radius:10px;margin:12px 0
+}
+#approvalResultIssued .gridform small,#approvalResultReceived .gridform small,#approvalResultTransfer .gridform small {
+  display:block;color:#8fa4bf;font-size:11px;margin-bottom:3px
+}
+#approvalResultIssued .gridform b,#approvalResultReceived .gridform b,#approvalResultTransfer .gridform b {font-size:13px;color:#e4edf8}
+#approvalResultIssued h4,#approvalResultReceived h4,#approvalResultTransfer h4 {font-size:15px;margin:16px 0 10px}
+#approvalResultIssued .head-actions,#approvalResultReceived .head-actions,#approvalResultTransfer .head-actions {margin-top:14px}
+@media(max-width:600px) {
+  .approval-panel .head-actions {display:grid;grid-template-columns:1fr}
+  .approval-panel input,.approval-panel .head-actions .btn {width:100%;min-width:0}
+  .tablewrap th {font-size:11px!important}
+  .tablewrap td {font-size:12px!important}
+}
+
   </style>
 </head>
 
@@ -1182,11 +1226,12 @@ function applyRoleUI() {
   }
 }
 
-function refresh() {
+function refresh(onComplete, showMessage=true) {
   server('getInitialData', [], d => {
     DATA = d;
     render();
-    toast('Data berhasil diperbarui.');
+    if (showMessage) toast('Data berhasil diperbarui.');
+    if (typeof onComplete === 'function') onComplete();
   });
 }
 
@@ -1530,7 +1575,7 @@ function setStockStorage(code) {
     HUBWHW2:
       'Menampilkan seluruh master item dan akumulasi transaksi HUBWHW2.',
     'ALL STOCK':
-      'Menampilkan akumulasi HUBWHW1 + HUBWHW2. Transfer In dan Transfer Out tetap ditampilkan sebagai total transaksi.'
+      'Menampilkan total gabungan HUBWHW1 + HUBWHW2. Kolom Transfer In/Out disembunyikan agar rekap All Stock lebih ringkas.'
   };
 
   $('stockNote').textContent = notes[code];
@@ -1614,7 +1659,7 @@ function renderStock() {
         Issued: issued,
         Transfer_In: transferIn,
         Transfer_Out: transferOut,
-        SOH: received - issued + transferIn - transferOut
+        SOH: Number(s1.SOH || 0) + Number(s2.SOH || 0)
       };
     });
   }
@@ -1627,8 +1672,10 @@ function renderStock() {
     ['UoM','UoM'],
     ['Received','Received (+)'],
     ['Issued','Issued (-)'],
-    ['Transfer_In','Transfer In (+)'],
-    ['Transfer_Out','Transfer Out (-)'],
+    ...(stockStorageSelected === 'ALL STOCK' ? [] : [
+      ['Transfer_In','Transfer In (+)'],
+      ['Transfer_Out','Transfer Out (-)']
+    ]),
     ['SOH','SOH']
   ];
 
@@ -2080,7 +2127,25 @@ function renderApprovalResult(module,result){
  if(status==='PENDING')out+='<div class="head-actions"><button class="btn green" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="APPROVED">Approve Semua Item</button><button class="btn gray" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="REJECTED">Reject Semua Item</button></div>';else out+='<p class="muted">Transaksi sudah diproses.</p>';
  target.innerHTML=out+'</div>';target.querySelectorAll('[data-decision]').forEach(x=>x.addEventListener('click',()=>reviewSearchedTransaction(x.dataset.mod,x.dataset.ref,x.dataset.decision)));
 }
-function reviewSearchedTransaction(module,reference,decision){if(!confirm((decision==='APPROVED'?'Approve':'Reject')+' seluruh item transaksi '+reference+'?'))return;server('reviewTransactionByReference',[module,reference,decision],r=>{toast(r.message||'Status diperbarui.');refresh();searchApproval(module);});}
+function reviewSearchedTransaction(module,reference,decision){
+  if(!confirm((decision==='APPROVED'?'Approve':'Reject')+' seluruh item transaksi '+reference+'?'))return;
+  const target=$('approvalResult'+module);
+  if(target) target.querySelectorAll('[data-decision]').forEach(b=>{b.disabled=true;b.textContent='Memproses...';});
+  server('reviewTransactionByReference',[module,reference,decision],r=>{
+    toast(r.message||'Status diperbarui.');
+    refresh(()=>{
+      const input=$('approvalRef'+module);
+      if(input) input.value=reference;
+      searchApproval(module);
+      const active=document.querySelector('.page.active');
+      if(active && active.id!==module){
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        $(module).classList.add('active');
+        document.querySelectorAll('aside button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===module));
+      }
+    },false);
+  });
+}
 function review(m, id, decision) {
   if (!confirm('Yakin ' + decision + ' transaksi ini?')) return;
 

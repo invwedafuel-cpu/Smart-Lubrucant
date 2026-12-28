@@ -35,5 +35,7 @@ jobs:
       - name: Push source to Google Apps Script
         run: clasp push --force
 
-      - name: Create new Web App deployment
-        run: clasp deploy --description "Smart Lubricant Inventory - $GITHUB_SHA"
+      - name: Update the existing Web App deployment
+        env:
+          SCRIPT_DEPLOYMENT_ID: AKfycbzAZRAnIBBVksJNqzLqe_nxOlxjFdoyEWg9TntCGvgqE8QUMIyGJM89L_ipCAVTddod
+        run: clasp deploy --deploymentId "$SCRIPT_DEPLOYMENT_ID" --description "Smart Lubricant Inventory $GITHUB_SHA"

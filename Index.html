@@ -1752,7 +1752,13 @@ function renderTable(target) {
     html += '<tr>';
 
     cols.forEach(c => {
-      html += '<td' + ((String(c[0]).toLowerCase().includes('price') || String(c[0]).toLowerCase().includes('amount') || String(c[0]).toLowerCase().includes('cost') || String(c[0]).toLowerCase().includes('value')) ? ' class="currency-cell"' : '') + '>' + esc(formatTableCell(String(c[0]) + ' ' + String(c[1]), r[c[0]])) + '</td>';
+      const currencyField = ['Price_Unit', 'Total_Price'].includes(String(c[0]));
+      const rawValue = r[c[0]];
+      const numericValue = Number(rawValue);
+      const displayValue = currencyField && rawValue !== null && rawValue !== undefined && rawValue !== '' && Number.isFinite(numericValue)
+        ? 'Rp ' + numericValue.toLocaleString('id-ID', { maximumFractionDigits: 0 })
+        : (rawValue == null ? '' : rawValue);
+      html += '<td' + (currencyField ? ' class="currency-cell"' : '') + '>' + esc(displayValue) + '</td>';
     });
 
     if (

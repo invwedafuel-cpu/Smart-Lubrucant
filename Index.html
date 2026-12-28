@@ -421,12 +421,12 @@
     }
   
     /* ===== Modern Smart Lubricant visual refresh ===== */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap');
     :root {
       --navy:#10243e; --blue:#2563eb; --bg:#f4f7fb;
       --line:#e3eaf3; --text:#17263c; --teal:#0f9f9a;
     }
-    body { font-family:Inter,Arial,sans-serif; background:linear-gradient(135deg,#f4f7fb 0%,#eef3fa 100%); color:var(--text); }
+    body { font-family:Roboto,Arial,sans-serif; background:linear-gradient(135deg,#f4f7fb 0%,#eef3fa 100%); color:var(--text); }
     .top {
       min-height:76px; height:auto; padding:14px 28px;
       background:linear-gradient(110deg,#10243e 0%,#173e66 58%,#087e83 130%);
@@ -523,7 +523,7 @@
       --line:#202c3d; --text:#e7edf7; --teal:#20b6a9;
     }
     html,body { min-height:100%; background:#0b111d!important; color:#e7edf7!important; }
-    body { font-family:Inter,Arial,sans-serif; }
+    body { font-family:Roboto,Arial,sans-serif; }
     .top {
       height:68px; padding:0 25px; position:relative;
       background:#0d1421!important; border-bottom:1px solid #202b3b;
@@ -1050,6 +1050,21 @@ input::placeholder,textarea::placeholder{color:#8299a8!important}
  .top .top-tools{width:100%!important}
  main{padding:16px 12px!important}
  .tablewrap table{min-width:760px!important}
+}
+
+  
+/* ROBOTO TYPOGRAPHY - apply consistently across all pages and controls */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap');
+:root{--app-font:'Roboto',Arial,sans-serif}
+html,body,body *:not(svg):not(path){
+ font-family:'Roboto',Arial,sans-serif!important;
+}
+input,select,textarea,button,option,table,th,td{
+ font-family:'Roboto',Arial,sans-serif!important;
+}
+.currency-cell{
+ white-space:nowrap!important;text-align:right!important;
+ font-variant-numeric:tabular-nums!important;font-weight:600!important;color:#155f86!important;
 }
 
   </style>
@@ -1646,6 +1661,17 @@ function table(target, rows, cols, module) {
   renderTable(target);
 }
 
+function formatTableCell(key, value) {
+  if (value === null || value === undefined || value === '') return '';
+  const field = String(key || '').toLowerCase();
+  if (field.includes('price') || field.includes('amount') || field.includes('cost') || field.includes('value')) {
+    const raw = typeof value === 'string' ? value.replace(/[^0-9,.-]/g, '').replace(/,/g, '') : value;
+    const number = Number(raw);
+    if (Number.isFinite(number)) return moneyIDR(number);
+  }
+  return String(value);
+}
+
 function renderTable(target) {
   const st = TABLE_STATE[target];
 
@@ -1707,7 +1733,7 @@ function renderTable(target) {
     html += '<tr>';
 
     cols.forEach(c => {
-      html += '<td>' + esc(r[c[0]]) + '</td>';
+      html += '<td' + ((String(c[0]).toLowerCase().includes('price') || String(c[0]).toLowerCase().includes('amount') || String(c[0]).toLowerCase().includes('cost') || String(c[0]).toLowerCase().includes('value')) ? ' class="currency-cell"' : '') + '>' + esc(formatTableCell(c[0], r[c[0]])) + '</td>';
     });
 
     if (

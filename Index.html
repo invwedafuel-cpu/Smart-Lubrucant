@@ -1693,6 +1693,11 @@ function init() {
     DATA = d;
     CURRENT_ROLE = d.role || CURRENT_ROLE;
 
+    // Hide the login overlay only after the saved token has been
+    // successfully validated by the server.
+    $('loginError').textContent = '';
+    $('loginOverlay').classList.add('hidden');
+
     applyRoleUI();
     render();
   });

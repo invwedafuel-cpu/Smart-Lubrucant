@@ -34,3 +34,8 @@ jobs:
 
       - name: Push source to Google Apps Script
         run: clasp push --force
+
+      - name: Update existing Web App deployment
+        env:
+          SCRIPT_DEPLOYMENT_ID: AKfycbxeQ84llubwdg-upgr2hbqu7830rieCA_0sCYwZAMuOOTYwOTPEcpOmRcQSZ4wqWtRX
+        run: clasp deploy --deploymentId "$SCRIPT_DEPLOYMENT_ID" --description "GitHub Actions $GITHUB_SHA"

@@ -912,6 +912,146 @@ tbody tr:hover{background:#e9f6fb!important}
  .top .top-brand .brand-title .company-logo{width:34px!important;height:34px!important;flex-basis:34px!important}
 }
 
+  
+/* =========================================================
+   CLEAN LIGHT UI - final override for every application page
+   ========================================================= */
+:root{
+ --navy:#eaf5fb!important;--blue:#2587b9!important;--bg:#eaf5fb!important;
+ --line:#d6e8f1!important;--text:#243746!important;--teal:#39aeb4!important;
+}
+html,body{background:#eaf5fb!important;color:#243746!important}
+body{background:linear-gradient(135deg,#edf7fc 0%,#e6f4fa 52%,#d7f2f8 100%) fixed!important;color:#243746!important}
+#appLayout,.layout{background:transparent!important;color:#243746!important}
+main,.page,main .page{background:transparent!important;color:#243746!important}
+main{padding:26px clamp(16px,2.4vw,32px)!important}
+main h2,main h3,main h4,main p{color:#234b65}
+main h2{font-size:25px!important}
+main h3{font-size:17px!important}
+.top{
+ min-height:66px!important;height:auto!important;padding:9px 20px!important;
+ background:linear-gradient(100deg,#eaf6fb,#d8f0f7 60%,#c8edf5)!important;
+ color:#18364b!important;border-bottom:1px solid #c9e2ed!important;
+ box-shadow:0 3px 16px #367b9818!important;
+}
+.top .top-brand{display:flex!important;align-items:center!important;gap:12px!important}
+.top .brand-title{
+ display:flex!important;align-items:center!important;gap:12px!important;
+ color:#18364b!important;font-size:16px!important;font-weight:800!important;letter-spacing:.7px!important;
+}
+.top span:before,.top span::before{
+ content:none!important;display:none!important;width:0!important;height:0!important;
+ margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;
+}
+.top .company-logo{width:42px!important;height:42px!important;flex:0 0 42px!important;object-fit:contain!important;border-radius:9px!important;background:#fff!important;padding:2px!important}
+.top .top-tools{display:flex!important;align-items:center!important;gap:10px!important}
+.top .top-search{
+ min-width:245px!important;background:#f8fdff!important;border:1px solid #c8e1ec!important;
+ border-radius:10px!important;padding:0 11px!important;
+}
+.top .top-search span{display:inline!important;color:#4c829b!important;font-size:20px!important}
+.top .top-search input{background:transparent!important;color:#243746!important;border:0!important;box-shadow:none!important}
+.top .top-search input::placeholder{color:#7892a2!important}
+.top .top-notify{background:#f8fdff!important;color:#315a70!important;border:1px solid #c8e1ec!important}
+.top .top-profile{display:flex!important;align-items:center!important;gap:8px!important;color:#24465b!important}
+.top .top-profile b{color:#24465b!important}
+.top .top-profile small{color:#718b9b!important}
+.top .company-avatar{
+ display:block!important;width:38px!important;height:38px!important;flex:0 0 38px!important;
+ object-fit:contain!important;border-radius:9px!important;background:#fff!important;
+ border:1px solid #c8e1ec!important;padding:2px!important;
+}
+.top .btn,.top .btn.gray{
+ background:linear-gradient(110deg,#2687b8,#36a9b5)!important;color:#fff!important;
+ border:0!important;border-radius:9px!important;
+}
+.sidebar-toggle{background:#fff!important;color:#28566e!important;border:1px solid #c6e0eb!important}
+aside{
+ background:linear-gradient(180deg,#f7fcff 0%,#e7f4fa 100%)!important;
+ color:#36566a!important;border-right:1px solid #cfe4ee!important;box-shadow:4px 0 18px #478ba510!important;
+}
+aside:before{color:#7392a5!important}
+aside button,aside .nav-link{
+ color:#36566a!important;background:transparent!important;border:1px solid transparent!important;
+ font-size:14px!important;font-weight:600!important;padding:12px 14px!important;border-radius:9px!important;
+}
+aside button:hover,aside .nav-link:hover{background:#d7edf6!important;color:#173d55!important}
+aside button.active{
+ background:linear-gradient(100deg,#c6e9f5,#d8f2f8)!important;color:#124b6c!important;
+ border:1px solid #a8d9e9!important;box-shadow:inset 3px 0 #3297c5,0 4px 12px #4d9ab51c!important;
+}
+.card,.dash-panel,.tablewrap,.dialog,.login-box,.approval-panel{
+ background:#fff!important;color:#243746!important;border:1px solid #d5e8f1!important;
+ box-shadow:0 5px 20px #478ba512!important;
+}
+.card{border-radius:13px!important}
+.card small,.card span,.muted,.stock-note,.dash-subtitle,.panel-heading p{color:#668397!important}
+.card strong,.metric-card strong{color:#174c6b!important}
+.metric-card:before{background:linear-gradient(#2587b9,#39aeb4)!important}
+.money-card strong{color:#2587b9!important}
+.dash-kicker{color:#2587b9!important}
+.dash-panel h3,.panel-heading h3{color:#234b65!important}
+.tablewrap{background:#fff!important;border:1px solid #d5e8f1!important;border-radius:12px!important;overflow:auto!important}
+.tablewrap table{background:#fff!important;color:#30495a!important}
+.tablewrap thead th,th{
+ background:#e2f1f8!important;color:#315b72!important;border-bottom:1px solid #cfe3ed!important;
+ font-size:12px!important;font-weight:700!important;
+}
+.tablewrap .filterrow th,.filterrow th{background:#f1f9fc!important}
+.tablewrap tbody td,td{background:transparent!important;color:#30495a!important;border-bottom:1px solid #e5f0f5!important}
+.tablewrap tbody tr:nth-child(even),tbody tr:nth-child(even){background:#f5fbfd!important}
+.tablewrap tbody tr:hover,tbody tr:hover{background:#e9f6fb!important}
+.colfilter,.field input,.field select,.detailrow input,
+#approvalRefIssued,#approvalRefReceived,#approvalRefTransfer{
+ background:#f9fdff!important;color:#243746!important;border:1px solid #cbdfe9!important;
+ border-radius:8px!important;min-height:38px!important;
+}
+input::placeholder,textarea::placeholder{color:#8299a8!important}
+.field label{color:#4c687a!important}
+.approval-panel{
+ padding:18px!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#fff,#f1f9fc)!important;
+}
+.approval-panel h3{color:#234b65!important}
+.approval-panel input{background:#fff!important;color:#243746!important;border:1px solid #cbdfe9!important}
+.approval-panel input:focus,.field input:focus,.field select:focus{
+ outline:none!important;border-color:#52a9c7!important;box-shadow:0 0 0 3px #52a9c71c!important;
+}
+.btn{background:linear-gradient(110deg,#2687b8,#36a9b5)!important;color:#fff!important;border:0!important;border-radius:8px!important}
+.btn.gray{background:#7896a8!important;color:#fff!important}
+.btn.green{background:#269d79!important;color:#fff!important}
+.btn.red{background:#d95762!important;color:#fff!important}
+.stock-tabs .btn.active{background:linear-gradient(100deg,#237fae,#39aeb4)!important}
+.section{color:#287b9f!important;border-color:#d5e8f1!important}
+.storage-tile{background:#f4fafc!important;border:1px solid #d7e9f1!important}
+.storage-tile strong{color:#174c6b!important}
+.storage-tile small,.storage-tile span{color:#668397!important}
+.activity-row{border-bottom-color:#e5f0f5!important}
+.activity-main b,.activity-row>strong{color:#30495a!important}
+.activity-main small{color:#7892a2!important}
+.bar-label,.bar-pair b{color:#4d6879!important}
+.bar-track{background:#dceaf1!important}
+.login-overlay{background:linear-gradient(135deg,#d9eef8 0%,#bceaf3 55%,#e9f6fc 100%)!important}
+.login-box{background:#fff!important;color:#243746!important}
+.login-box h2,.login-box label{color:#234b65!important}
+.login-box input{background:#f9fdff!important;color:#243746!important;border-color:#cbdfe9!important}
+.login-box .muted{background:#f0f8fc!important;color:#668397!important}
+.modal{background:#23465b66!important}
+.dialog{background:#fff!important;color:#243746!important}
+@media(max-width:850px){
+ .top{align-items:flex-start!important;flex-wrap:wrap!important;gap:8px!important}
+ .top-tools{flex-wrap:wrap!important}
+ .top .top-search{min-width:180px!important;flex:1 1 180px!important}
+}
+@media(max-width:600px){
+ .top{padding:9px 12px!important}
+ .top .brand-title{font-size:12px!important;gap:8px!important}
+ .top .company-logo{width:34px!important;height:34px!important;flex-basis:34px!important}
+ .top .top-tools{width:100%!important}
+ main{padding:16px 12px!important}
+ .tablewrap table{min-width:760px!important}
+}
+
   </style>
 </head>
 
@@ -941,7 +1081,7 @@ tbody tr:hover{background:#e9f6fb!important}
 <!-- TOP BAR -->
 <div class="top">
   <div class="top-brand"><button type="button" class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Tampilkan atau sembunyikan menu" title="Tampilkan / sembunyikan menu"><span>☰</span></button><span class="brand-title"><img class="company-logo" src="https://media.licdn.com/dms/image/v2/C560BAQE_H3VSdT-V5g/company-logo_200_200/company-logo_200_200/0/1630662699314/pt_samudera_mulia_abadi_logo?e=2147483647&v=beta&t=2AegiZHqk5A1VNL922l4d4WEB2WpELKi6-eVaZ1PFOo" alt="PT Samudera Mulia Abadi" referrerpolicy="no-referrer">SMART LUBRICANT INVENTORY</span></div>
-  <div class="top-tools"><div class="top-search"><span>⌕</span><input id="globalSearch" placeholder="Search item, brand, transaction..." oninput="searchDashboard(this.value)"></div><button class="top-notify" onclick="showNotifications()" title="Notifications">♧ <b id="notificationCount">0</b></button><div class="top-profile"><span class="profile-avatar">SL</span><span><b id="topUser">User</b><small id="topRole">Inventory</small></span></div><button class="btn gray" onclick="changeMyPasswordUI()" style="font-size:11px">Ubah Password</button></div>
+  <div class="top-tools"><div class="top-search"><span>⌕</span><input id="globalSearch" placeholder="Search item, brand, transaction..." oninput="searchDashboard(this.value)"></div><button class="top-notify" onclick="showNotifications()" title="Notifications">♧ <b id="notificationCount">0</b></button><div class="top-profile"><img class="profile-avatar company-avatar" src="https://media.licdn.com/dms/image/v2/C560BAQE_H3VSdT-V5g/company-logo_200_200/company-logo_200_200/0/1630662699314/pt_samudera_mulia_abadi_logo?e=2147483647&v=beta&t=2AegiZHqk5A1VNL922l4d4WEB2WpELKi6-eVaZ1PFOo" alt="PT Samudera Mulia Abadi" referrerpolicy="no-referrer"><span><b id="topUser">User</b><small id="topRole">Inventory</small></span></div><button class="btn gray" onclick="changeMyPasswordUI()" style="font-size:11px">Ubah Password</button></div>
 </div>
 
 <div class="layout nav-hidden" id="appLayout">

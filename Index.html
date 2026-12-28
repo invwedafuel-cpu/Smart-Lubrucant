@@ -1078,6 +1078,28 @@ td.currency-cell{
 }
 
    
+/* Keep table headers fixed while scrolling; hide only the vertical scrollbar.
+   Horizontal scrollbar remains available for wide tables. */
+.tablewrap {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: thin;
+  scrollbar-color: #3199b5 #d9edf3;
+}
+.tablewrap::-webkit-scrollbar:vertical {
+  width: 0 !important;
+  height: 0 !important;
+}
+.tablewrap thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
+}
+.tablewrap thead .filterrow th {
+  top: 42px !important;
+  z-index: 6 !important;
+}
+
 /* Consistent blue-teal scrollbar for all scrollable tables */
 .tablewrap {
   scrollbar-width: thin;

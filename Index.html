@@ -844,6 +844,74 @@ tbody tr:hover{background:#e9f6fb}
 .top-brand .company-logo{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:9px;background:#fff;padding:2px;box-shadow:0 3px 12px #174a6322}
 @media(max-width:520px){.top-brand .brand-title{font-size:12px;gap:8px}.top-brand .company-logo{width:34px;height:34px;flex-basis:34px}}
 
+  
+/* ===== FINAL THEME OVERRIDES: company identity + light ice-blue UI ===== */
+/* Remove the legacy generated SL mark from the header; keep the supplied company logo. */
+.top .top-brand .brand-title::before,
+.top .top-brand .brand-title:before{
+ content:none!important;display:none!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;
+}
+.top .top-brand .brand-title .company-logo{
+ display:block!important;width:44px!important;height:44px!important;flex:0 0 44px!important;object-fit:contain!important;
+ border-radius:9px!important;background:#fff!important;padding:2px!important;
+}
+html,body{background:#eaf5fb!important;color:#243746!important}
+body{
+ background:radial-gradient(ellipse at 8% 8%,#fff 0%,#eff9fd 25%,transparent 58%),
+ radial-gradient(ellipse at 92% 88%,#bdeefa 0%,#dff5fb 30%,transparent 60%),
+ linear-gradient(135deg,#e8f2fb 0%,#dff4fa 52%,#c9eff8 100%)!important;
+ background-attachment:fixed!important;
+}
+.top{
+ background:linear-gradient(100deg,#e8f4fb 0%,#d9f1f8 55%,#c6edf5 100%)!important;
+ color:#18364b!important;border-bottom:1px solid #cfe5ef!important;box-shadow:0 3px 18px #4e9cb31c!important;
+}
+.top .top-brand .brand-title{color:#18364b!important}
+.top .top-tools,.top .top-tools *{color:#24465b}
+.top .top-search,.top .top-notify,.top .top-profile{
+ background:#ffffffb8!important;border:1px solid #c8e1ec!important;color:#24465b!important;
+}
+.top .top-search input{color:#243746!important}
+.top .top-search input::placeholder{color:#7892a2!important}
+.top .btn{background:#fff!important;color:#24465b!important;border:1px solid #c8e1ec!important}
+aside{
+ background:linear-gradient(180deg,#f5fbfe 0%,#e5f3fa 100%)!important;
+ border-right:1px solid #cfe4ee!important;box-shadow:5px 0 22px #4a8ca10d!important;
+}
+aside button,aside .nav-link{color:#36566a!important}
+aside button:hover,aside .nav-link:hover{background:#d7edf6!important;color:#173d55!important}
+aside button.active{background:linear-gradient(100deg,#c6e9f5,#d8f2f8)!important;color:#124b6c!important;border:1px solid #a8d9e9!important;box-shadow:inset 3px 0 #3297c5,0 5px 14px #4d9ab51c!important}
+main{background:transparent!important;color:#263b4a!important}
+main h2,main h3,.section{color:#234b65!important}
+.card,.tablewrap,.dialog,.login-box{
+ background:#ffffffed!important;color:#243746!important;border:1px solid #d5e8f1!important;
+ box-shadow:0 8px 28px #478ba512!important;backdrop-filter:blur(8px);
+}
+.card strong,.card b{color:#174c6b!important}
+.card small,.muted,.stock-note{color:#668397!important}
+th{background:#e2f1f8!important;color:#315b72!important;border-bottom-color:#cfe3ed!important}
+.filterrow th{background:#f1f9fc!important}
+td{color:#30495a!important;border-bottom-color:#e5f0f5!important}
+tbody tr:nth-child(even){background:#f5fbfd!important}
+tbody tr:hover{background:#e9f6fb!important}
+.colfilter,.field input,.field select,.detailrow input,.login-box input{
+ background:#fff!important;border-color:#cbdfe9!important;color:#243746!important;
+}
+.btn{background:linear-gradient(110deg,#2687b8,#36a9b5)!important;color:#fff!important;border:0!important;box-shadow:0 3px 10px #2587b922!important}
+.btn.gray{background:#7896a8!important;color:#fff!important}
+.btn.red{background:#d95762!important}.btn.green{background:#269d79!important}
+.field label{color:#4c687a!important}
+.approval-panel{background:linear-gradient(145deg,#f8fcfe,#eaf6fb)!important;border-color:#d2e7f0!important}
+.approval-panel input{background:#fff!important;color:#243746!important;border-color:#cfe2ec!important}
+#approvalResultIssued .gridform,#approvalResultReceived .gridform,#approvalResultTransfer .gridform{background:#f4fafc!important;border-color:#d7e9f1!important}
+.login-overlay{background:linear-gradient(135deg,#d9eef8 0%,#bceaf3 55%,#e9f6fc 100%)!important}
+.login-box{background:#ffffffed!important}
+.sidebar-toggle{background:#ffffffc9!important;border-color:#c6e0eb!important;color:#28566e!important}
+@media(max-width:520px){
+ .top .top-brand .brand-title{font-size:12px!important;gap:8px!important}
+ .top .top-brand .brand-title .company-logo{width:34px!important;height:34px!important;flex-basis:34px!important}
+}
+
   </style>
 </head>
 

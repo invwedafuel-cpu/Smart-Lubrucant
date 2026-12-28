@@ -647,6 +647,7 @@
     @media(max-width:850px){.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.top-search{min-width:170px}.top-profile{display:none}}
     @media(max-width:600px){.top{height:auto;min-height:58px;flex-wrap:wrap;padding:9px 12px}.top-tools{gap:7px;width:100%}.top-search{min-width:0;flex:1}.top-tools .btn{padding:7px;font-size:9px!important}.dash-grid{grid-template-columns:1fr}.dash-wide{grid-column:auto}.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-card{min-height:100px}.metric-card strong{font-size:21px!important}.money-card strong{font-size:16px!important}.bar-row{grid-template-columns:65px minmax(0,1fr) minmax(0,1fr)}}
 
+  .legend-transfer{background:#e5a64b}.transfer-fill{background:#e5a64b}.month-transfer{background:linear-gradient(#f4c16b,#bd7b24)}.bar-row{grid-template-columns:minmax(65px,90px) repeat(3,minmax(0,1fr))}@media(max-width:600px){.bar-row{grid-template-columns:55px repeat(3,minmax(0,1fr))}.bar-pair b{font-size:8px;min-width:17px}}
   </style>
 </head>
 
@@ -1708,18 +1709,19 @@ function groupMovement(key){
   const map={};
   const add=(rows,qtyKey,kind)=>rows.forEach(r=>{
     const name=String(r[key]||'Unspecified').trim()||'Unspecified';
-    if(!map[name])map[name]={name,received:0,issued:0};
+    if(!map[name])map[name]={name,received:0,issued:0,transfer:0};
     map[name][kind]+=Number(r[qtyKey]||0);
   });
   add(approvedRows(DATA.received),'Qty_Rcv','received');
   add(approvedRows(DATA.issued),'Qty_Usage','issued');
-  return Object.values(map).sort((a,b)=>(b.received+b.issued)-(a.received+a.issued)).slice(0,10);
+  add(approvedRows(DATA.transfers),'Qty','transfer');
+  return Object.values(map).sort((a,b)=>(b.received+b.issued+b.transfer)-(a.received+a.issued+a.transfer)).slice(0,10);
 }
 function barChart(rows){
   if(!rows.length)return '<div class="empty-chart">Belum ada transaksi approved.</div>';
-  const max=Math.max(1,...rows.flatMap(x=>[x.received,x.issued]));
-  return '<div class="bar-legend"><span><i class="legend-received"></i>Received</span><span><i class="legend-issued"></i>Issued</span></div>'+
-    rows.map(x=>'<div class="bar-row"><div class="bar-label" title="'+esc(x.name)+'">'+esc(x.name)+'</div><div class="bar-pair"><div class="bar-track"><i class="bar-fill received-fill" style="width:'+Math.max(0,x.received/max*100)+'%"></i></div><b>'+Number(x.received).toLocaleString()+'</b></div><div class="bar-pair"><div class="bar-track"><i class="bar-fill issued-fill" style="width:'+Math.max(0,x.issued/max*100)+'%"></i></div><b>'+Number(x.issued).toLocaleString()+'</b></div></div>').join('');
+  const max=Math.max(1,...rows.flatMap(x=>[x.received,x.issued,x.transfer]));
+  return '<div class="bar-legend"><span><i class="legend-received"></i>Received</span><span><i class="legend-issued"></i>Issued</span><span><i class="legend-transfer"></i>Transfer</span></div>'+
+    rows.map(x=>'<div class="bar-row"><div class="bar-label" title="'+esc(x.name)+'">'+esc(x.name)+'</div><div class="bar-pair"><div class="bar-track"><i class="bar-fill received-fill" style="width:'+Math.max(0,x.received/max*100)+'%"></i></div><b>'+Number(x.received).toLocaleString()+'</b></div><div class="bar-pair"><div class="bar-track"><i class="bar-fill issued-fill" style="width:'+Math.max(0,x.issued/max*100)+'%"></i></div><b>'+Number(x.issued).toLocaleString()+'</b></div><div class="bar-pair"><div class="bar-track"><i class="bar-fill transfer-fill" style="width:'+Math.max(0,x.transfer/max*100)+'%"></i></div><b>'+Number(x.transfer).toLocaleString()+'</b></div></div>').join('');
 }
 function monthlyMovement(){
   const map={};
@@ -1731,13 +1733,14 @@ function monthlyMovement(){
   });
   add(approvedRows(DATA.received),'Qty_Rcv','received');
   add(approvedRows(DATA.issued),'Qty_Usage','issued');
+  add(approvedRows(DATA.transfers),'Qty','transfer');
   return Object.values(map).sort((a,b)=>a.name.localeCompare(b.name)).slice(-12);
 }
 function renderMonthlyChart(){
   const rows=monthlyMovement();
   if(!rows.length){$('chartMonthly').innerHTML='<div class="empty-chart">Belum ada transaksi approved untuk ditampilkan.</div>';return;}
-  const max=Math.max(1,...rows.flatMap(x=>[x.received,x.issued]));
-  $('chartMonthly').innerHTML='<div class="bar-legend"><span><i class="legend-received"></i>Received</span><span><i class="legend-issued"></i>Issued</span></div><div class="monthly-bars">'+rows.map(x=>'<div class="month-column"><div class="month-bars"><i class="month-received" style="height:'+Math.max(2,x.received/max*100)+'%"></i><i class="month-issued" style="height:'+Math.max(2,x.issued/max*100)+'%"></i></div><small>'+esc(x.name)+'</small></div>').join('')+'</div>';
+  const max=Math.max(1,...rows.flatMap(x=>[x.received,x.issued,x.transfer]));
+  $('chartMonthly').innerHTML='<div class="bar-legend"><span><i class="legend-received"></i>Received</span><span><i class="legend-issued"></i>Issued</span><span><i class="legend-transfer"></i>Transfer</span></div><div class="monthly-bars">'+rows.map(x=>'<div class="month-column"><div class="month-bars"><i class="month-received" style="height:'+Math.max(2,x.received/max*100)+'%"></i><i class="month-issued" style="height:'+Math.max(2,x.issued/max*100)+'%"></i><i class="month-transfer" style="height:'+Math.max(2,x.transfer/max*100)+'%"></i></div><small>'+esc(x.name)+'</small></div>').join('')+'</div>';
 }
 function renderLowStock(){
   const map={};

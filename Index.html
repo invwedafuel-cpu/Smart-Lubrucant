@@ -837,6 +837,13 @@ tbody tr:hover{background:#e9f6fb}
  .card,.tablewrap,.dialog,.login-box{backdrop-filter:none;background:#fff}
 }
 
+  
+/* Company logo: PT Samudera Mulia Abadi */
+.top-brand .brand-title{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800;letter-spacing:.8px;color:#18364b}
+.top-brand .brand-title:before{content:none!important;display:none!important}
+.top-brand .company-logo{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:9px;background:#fff;padding:2px;box-shadow:0 3px 12px #174a6322}
+@media(max-width:520px){.top-brand .brand-title{font-size:12px;gap:8px}.top-brand .company-logo{width:34px;height:34px;flex-basis:34px}}
+
   </style>
 </head>
 
@@ -865,7 +872,7 @@ tbody tr:hover{background:#e9f6fb}
 
 <!-- TOP BAR -->
 <div class="top">
-  <div class="top-brand"><button type="button" class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Tampilkan atau sembunyikan menu" title="Tampilkan / sembunyikan menu"><span>☰</span></button><span>SMART LUBRICANT INVENTORY</span></div>
+  <div class="top-brand"><button type="button" class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Tampilkan atau sembunyikan menu" title="Tampilkan / sembunyikan menu"><span>☰</span></button><span class="brand-title"><img class="company-logo" src="https://media.licdn.com/dms/image/v2/C560BAQE_H3VSdT-V5g/company-logo_200_200/company-logo_200_200/0/1630662699314/pt_samudera_mulia_abadi_logo?e=2147483647&v=beta&t=2AegiZHqk5A1VNL922l4d4WEB2WpELKi6-eVaZ1PFOo" alt="PT Samudera Mulia Abadi" referrerpolicy="no-referrer">SMART LUBRICANT INVENTORY</span></div>
   <div class="top-tools"><div class="top-search"><span>⌕</span><input id="globalSearch" placeholder="Search item, brand, transaction..." oninput="searchDashboard(this.value)"></div><button class="top-notify" onclick="showNotifications()" title="Notifications">♧ <b id="notificationCount">0</b></button><div class="top-profile"><span class="profile-avatar">SL</span><span><b id="topUser">User</b><small id="topRole">Inventory</small></span></div><button class="btn gray" onclick="changeMyPasswordUI()" style="font-size:11px">Ubah Password</button></div>
 </div>
 

@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --navy: #17365d;
+      --blue: #2563eb;
+      --bg: #f3f6fb;
+      --line: #dce3ed;
+      --text: #1f2937;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font: 14px Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .top {
+      height: 58px;
+      background: var(--navy);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 58px);
+    }
+
+    aside {
+      width: 220px;
+      background: #102a49;
+      padding: 16px 10px;
+      flex-shrink: 0;
+    }
+
+    aside button,
+    aside .nav-link {
+      width: 100%;
+      display: block;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: #dce8f7;
+      padding: 12px;
+      border-radius: 7px;
+      margin: 3px 0;
+      cursor: pointer;
+      text-decoration: none;
+      font: inherit;
+    }
+
+    aside button.active,
+    aside button:hover,
+    aside .nav-link:hover {
+      background: #28527d;
+      color: white;
+    }
+
+    main {
+      padding: 22px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      color: #17365d;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 13px;
+      background: var(--blue);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn.gray { background: #64748b; }
+    .btn.red { background: #dc2626; }
+    .btn.green { background: #15803d; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 15px 0;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .card small { color: #64748b; }
+
+    .card strong {
+      display: block;
+      font-size: 23px;
+      margin-top: 8px;
+    }
+
+    .tablewrap {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      overflow: auto;
+      max-height: 68vh;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 5px 7px;
+      border-bottom: 1px solid #e7edf4;
+      text-align: left;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    th {
+      background: #eaf0f7;
+      color: #17365d;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .filterrow th {
+      position: sticky;
+      top: 27px;
+      background: #f8fafc;
+      z-index: 2;
+      padding: 3px;
+    }
+
+    .colfilter {
+      width: 100%;
+      min-width: 65px;
+      padding: 4px 5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+
+    .filter-toggle {
+      border: 0;
+      background: transparent;
+      color: #17365d;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 1px 3px;
+      margin-left: 3px;
+      border-radius: 3px;
+    }
+
+    .filter-toggle:hover { background: #d7e4f3; }
+
+    .filtercell { display: none; }
+    .filtercell.open { display: table-cell; }
+
+    .stock-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+    }
+
+    .stock-tabs .btn.active {
+      background: #17365d;
+      box-shadow: inset 0 0 0 2px #93c5fd;
+    }
+
+    .stock-note {
+      font-size: 11px;
+      color: #64748b;
+      margin: 0 0 8px;
+    }
+
+    td.actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini {
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0008;
+      z-index: 5;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+
+    .modal.show { display: flex; }
+
+    .dialog {
+      background: white;
+      border-radius: 12px;
+      width: min(900px, 100%);
+      max-height: 92vh;
+      overflow: auto;
+      padding: 20px;
+    }
+
+    .gridform {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .section {
+      margin: 16px 0 8px;
+      font-weight: bold;
+      color: #17365d;
+    }
+
+    .detailrow {
+      display: grid;
+      grid-template-columns: 1.2fr 1.3fr .8fr 1.2fr auto;
+      gap: 7px;
+      margin: 8px 0;
+    }
+
+    .detailrow input {
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #166534;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: none;
+      z-index: 10;
+      max-width: 360px;
+    }
+
+    .toast.err { background: #b91c1c; }
+    .muted { color: #64748b; }
+    .hidden { display: none !important; }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f2744;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .login-box {
+      width: min(380px, 100%);
+      background: white;
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 20px 60px #0005;
+    }
+
+    .login-box h2 { margin: 0 0 18px; }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      margin: 7px 0 14px;
+    }
+
+    .login-box label {
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .login-error {
+      color: #b91c1c;
+      font-size: 12px;
+      min-height: 18px;
+    }
+
+    @media(max-width:760px) {
+      aside { width: 150px; }
+
+      .gridform { grid-template-columns: 1fr 1fr; }
+
+      .detailrow { grid-template-columns: 1fr 1fr; }
+
+      .head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .head-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .head-actions .btn {
+        flex: 1;
+        min-width: 90px;
+      }
+    }
+
+    @media(max-width:520px) {
+      .layout { display: block; }
+
+      aside {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        padding: 7px;
+        position: sticky;
+        top: 0;
+        z-index: 4;
+      }
+
+      aside button,
+      aside .nav-link {
+        white-space: nowrap;
+        width: auto;
+        flex: 0 0 auto;
+      }
+
+      .gridform { grid-template-columns: 1fr; }
+
+      main { padding: 12px; }
+
+      .top {
+        height: 50px;
+        padding: 0 12px;
+        font-size: 15px;
+      }
+
+      .head-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
+
+      .head-actions .btn {
+        width: 100%;
+        padding: 9px 6px;
+      }
+
+      .stock-tabs .btn {
+        flex: 1;
+        min-width: 90px;
+      }
+
+      .dialog { padding: 14px; }
+
+      .tablewrap { max-height: 65vh; }
+
+      th, td {
+        font-size: 10px;
+        padding: 5px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>Login Inventory</h2>
+
+    <label>User Name</label>
+    <input id="loginUser" autocomplete="username" placeholder="User Name">
+
+    <label>Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+
+    <div id="loginError" class="login-error"></div>
+
+    <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
+
+    <p class="muted" style="font-size:11px;margin-bottom:0">
+      Login awal: admin / Admin123!
+    </p>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="top">
+  <span>INVENTORY MANAGEMENT SYSTEM</span>
+  <button class="btn gray" onclick="changeMyPasswordUI()" style="font-size:11px">
+    Ubah Password
+  </button>
+</div>
+
+<div class="layout">
+
+  <!-- NAVIGATION -->
+  <aside id="nav">
+    <button class="active" data-page="Dashboard">Dashboard</button>
+    <button data-page="Issued">Issued</button>
+    <button data-page="Received">Received</button>
+    <button data-page="Transfer">Transfer Stock</button>
+    <button data-page="Stock">Stock</button>
+    <button data-page="Item" class="admin-only">List Item</button>
+    <button data-page="Price" class="admin-only">List PO Price</button>
+    <button data-page="Storage" class="admin-only">Data Storage</button>
+    <button data-page="Users" class="admin-only">Manajemen User</button>
+
+    <a class="nav-link admin-only"
+       href="https://script.google.com/macros/s/AKfycbyO0T5C9UdtRySPAyzjkfAJ0I_bKWaE4SqEqVyb9AlMXwoYjfQiz9mTUvAr8bf5heAoEw/exec"
+       target="_blank" rel="noopener noreferrer">
+      📋 Order Monitoring ↗
+    </a>
+
+    <a class="nav-link admin-only"
+       href="https://script.google.com/macros/s/AKfycbyucKh-XJuV6oi3rI8C8_wYOM8EuJ14IYXT9MZ_LX8rTPUM94rmngbrLWoCxeaHmuo2/exec"
+       target="_blank" rel="noopener noreferrer">
+      📊 Readiness Monitor ↗
+    </a>
+
+    <a class="nav-link admin-only"
+       href="https://script.google.com/macros/s/AKfycbyPiMzbP38vbpSJfH5z3ik3FsoX8umB9Skbt-cbisBGDAZFrH4qBc68gLboIkP_X4TtRw/exec"
+       target="_blank" rel="noopener noreferrer">
+      📊 Min Max Monitor ↗
+    </a>
+  </aside>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <section id="Dashboard" class="page active">
+      <div class="head">
+        <h2>Grafik Monitor</h2>
+        <button class="btn gray" onclick="refresh()">Refresh Data</button>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <small>Total Item</small>
+          <strong id="mItems">0</strong>
+        </div>
+
+        <div class="card">
+          <small>Total Received</small>
+          <strong id="mReceived">0</strong>
+        </div>
+
+        <div class="card">
+          <small>Total Issued</small>
+          <strong id="mIssued">0</strong>
+        </div>
+
+        <div class="card">
+          <small>Total Stock (SOH)</small>
+          <strong id="mStock">0</strong>
+        </div>
+      </div>
+
+      <h3>Rekapan Stock per Storage</h3>
+      <div id="dashStock"></div>
+    </section>
+
+    <!-- ISSUED -->
+    <section id="Issued" class="page">
+      <div class="head">
+        <h2>Issued</h2>
+
+        <div class="head-actions">
+          <button class="btn green" onclick="exportTable('tblIssued','xlsx')">Export Excel</button>
+          <button class="btn red" onclick="exportTable('tblIssued','pdf')">Export PDF</button>
+          <button class="btn" onclick="openTx('Issued')">+ Add Issued</button>
+        </div>
+      </div>
+
+      <div class="card admin-only approval-panel" style="margin:12px 0"><h3>Approval Transaksi Issued</h3><div class="head-actions"><input id="approvalRefIssued" placeholder="Masukkan MSR Number"><button class="btn" onclick="searchApproval('Issued')">Cari Transaksi</button></div><div id="approvalResultIssued"></div></div>
+      <div id="tblIssued"></div>
+    </section>
+
+    <!-- RECEIVED -->
+    <section id="Received" class="page">
+      <div class="head">
+        <h2>Received</h2>
+
+        <div class="head-actions">
+          <button class="btn green" onclick="exportTable('tblReceived','xlsx')">Export Excel</button>
+          <button class="btn red" onclick="exportTable('tblReceived','pdf')">Export PDF</button>
+          <button class="btn" onclick="openTx('Received')">+ Add Received</button>
+        </div>
+      </div>
+
+      <div class="card admin-only approval-panel" style="margin:12px 0"><h3>Approval Transaksi Received</h3><div class="head-actions"><input id="approvalRefReceived" placeholder="Masukkan SJ Number"><button class="btn" onclick="searchApproval('Received')">Cari Transaksi</button></div><div id="approvalResultReceived"></div></div>
+      <div id="tblReceived"></div>
+    </section>
+
+    <!-- TRANSFER -->
+    <section id="Transfer" class="page">
+      <div class="head">
+        <h2>Transfer Stock</h2>
+
+        <div class="head-actions">
+          <button class="btn green" onclick="exportTable('tblTransfer','xlsx')">Export Excel</button>
+          <button class="btn red" onclick="exportTable('tblTransfer','pdf')">Export PDF</button>
+          <button class="btn" onclick="openTx('Transfer')">+ Add Transfer</button>
+        </div>
+      </div>
+
+      <div class="card admin-only approval-panel" style="margin:12px 0"><h3>Approval Transaksi Transfer</h3><div class="head-actions"><input id="approvalRefTransfer" placeholder="Masukkan DD Number"><button class="btn" onclick="searchApproval('Transfer')">Cari Transaksi</button></div><div id="approvalResultTransfer"></div></div>
+      <div id="tblTransfer"></div>
+    </section>
+
+    <!-- STOCK -->
+    <section id="Stock" class="page">
+      <div class="head">
+        <h2>Rekapan Stock</h2>
+
+        <div class="head-actions">
+          <button class="btn green" onclick="exportTable('tblStock','xlsx')">Export Excel</button>
+          <button class="btn red" onclick="exportTable('tblStock','pdf')">Export PDF</button>
+          <button class="btn gray" onclick="refresh()">Refresh</button>
+        </div>
+      </div>
+
+      <div class="stock-tabs">
+        <button id="tabHUBWHW1" class="btn active"
+                onclick="setStockStorage('HUBWHW1')">
+          HUBWHW1
+        </button>
+
+        <button id="tabHUBWHW2" class="btn gray"
+                onclick="setStockStorage('HUBWHW2')">
+          HUBWHW2
+        </button>
+
+        <button id="tabALLSTOCK" class="btn gray"
+                onclick="setStockStorage('ALL STOCK')">
+          ALL STOCK
+        </button>
+      </div>
+
+      <p class="stock-note" id="stockNote">
+        Menampilkan seluruh master item HUBWHW1.
+      </p>
+
+      <div id="tblStock"></div>
+    </section>
+
+    <!-- MASTER ITEM -->
+    <section id="Item" class="page admin-only-page">
+      <div class="head">
+        <h2>List Item</h2>
+      </div>
+
+      <div class="card">
+        <div class="gridform">
+          <div class="field">
+            <label>Item Number</label>
+            <input id="itNum">
+          </div>
+
+          <div class="field">
+            <label>Item Description</label>
+            <input id="itDesc">
+          </div>
+
+          <div class="field">
+            <label>Type</label>
+            <input id="itType">
+          </div>
+
+          <div class="field">
+            <label>Brand</label>
+            <input id="itBrand">
+          </div>
+
+          <div class="field">
+            <label>UoM</label>
+            <input id="itUom">
+          </div>
+        </div>
+
+        <p>
+          <button class="btn" onclick="saveItem()">Simpan Item</button>
+          <button class="btn gray" onclick="resetItemForm()">Reset Form</button>
+        </p>
+      </div>
+
+      <div id="tblItems" style="margin-top:14px"></div>
+    </section>
+
+    <!-- PO PRICE -->
+    <section id="Price" class="page admin-only-page">
+      <div class="head">
+        <h2>List PO Price</h2>
+      </div>
+
+      <div class="card">
+        <div class="gridform">
+          <div class="field">
+            <label>Item Number</label>
+            <input id="prItem" list="itemsList">
+          </div>
+
+          <div class="field">
+            <label>PO Number</label>
+            <input id="prPO">
+          </div>
+
+          <div class="field">
+            <label>Price Unit</label>
+            <input id="prPrice" type="number" min="0">
+          </div>
+
+          <div class="field">
+            <label>Effective Date</label>
+            <input id="prDate" type="date">
+          </div>
+        </div>
+
+        <p>
+          <button class="btn" onclick="savePrice()">Simpan PO Price</button>
+          <button class="btn gray" onclick="resetPriceForm()">Reset Form</button>
+        </p>
+      </div>
+
+      <div id="tblPrices" style="margin-top:14px"></div>
+    </section>
+
+    <!-- STORAGE -->
+    <section id="Storage" class="page admin-only-page">
+      <div class="head">
+        <h2>Data Storage</h2>
+      </div>
+
+      <div class="card">
+        <div class="gridform">
+          <div class="field">
+            <label>Storage Code</label>
+            <input id="stCode">
+          </div>
+
+          <div class="field">
+            <label>Storage Name</label>
+            <input id="stName">
+          </div>
+
+          <div class="field">
+            <label>Location</label>
+            <input id="stLoc">
+          </div>
+
+          <div class="field">
+            <label>Organaiser</label>
+            <input id="stOrg">
+          </div>
+        </div>
+
+        <p>
+          <button class="btn" onclick="saveStorage()">Simpan Storage</button>
+          <button class="btn gray" onclick="resetStorageForm()">Reset Form</button>
+        </p>
+      </div>
+
+      <div id="tblStorages" style="margin-top:14px"></div>
+    </section>
+
+    <!-- USERS -->
+    <section id="Users" class="page admin-only-page">
+      <div class="head">
+        <h2>Manajemen Akun User</h2>
+      </div>
+
+      <div class="card">
+        <h3>Buat Akun User</h3>
+
+        <div class="gridform">
+          <div class="field">
+            <label>Nama</label>
+            <input id="uName" placeholder="Nama User">
+          </div>
+
+          <div class="field">
+            <label>User Name</label>
+            <input id="uUser" placeholder="username">
+          </div>
+
+          <div class="field">
+            <label>Password (minimal 8 karakter)</label>
+            <input id="uPass" type="password" placeholder="Password">
+          </div>
+
+          <div class="field">
+            <label>Email (opsional)</label>
+            <input id="uEmail" type="email" placeholder="email">
+          </div>
+        </div>
+
+        <p class="muted">
+          Akun User hanya dapat membuka menu Issued, Stock, dan Transfer Stock.
+        </p>
+
+        <button class="btn" onclick="createNewUser()">Buat Akun User</button>
+      </div>
+
+      <div class="head" style="margin-top:16px">
+        <h3>Daftar Akun</h3>
+        <button class="btn gray" onclick="loadUsers()">Refresh</button>
+      </div>
+
+      <div id="usersTable"></div>
+    </section>
+
+  </main>
+</div>
+
+<datalist id="itemsList"></datalist>
+
+<!-- TRANSACTION MODAL -->
+<div class="modal" id="txModal">
+  <div class="dialog">
+
+    <div class="head">
+      <h2 id="txTitle">Tambah Transaksi</h2>
+      <button class="btn gray" onclick="closeTx()">Tutup</button>
+    </div>
+
+    <div id="txHeader" class="gridform"></div>
+
+    <div class="section">Detail Item</div>
+
+    <div id="detailRows"></div>
+
+    <p>
+      <button class="btn gray" onclick="addDetail()">+ Tambah Baris Item</button>
+    </p>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn gray" onclick="closeTx()">Batal</button>
+      <button class="btn" onclick="submitTx()">Simpan Transaksi</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* =====================================================
+   GLOBAL DATA
+===================================================== */
+
+let DATA = {
+  items: [],
+  prices: [],
+  storages: [],
+  issued: [],
+  received: [],
+  transfers: [],
+  stock: []
+};
+
+let currentModule = '';
+let editHeaderId = '';
+let AUTH_TOKEN = '';
+let CURRENT_ROLE = '';
+let stockStorageSelected = 'HUBWHW1';
+
+const $ = id => document.getElementById(id);
+const TABLE_STATE = {};
+
+/* =====================================================
+   COMMON FUNCTIONS
+===================================================== */
+
+function toast(msg, err = false) {
+  const t = $('toast');
+
+  t.textContent = msg;
+  t.className = 'toast' + (err ? ' err' : '');
+  t.style.display = 'block';
+
+  setTimeout(() => {
+    t.style.display = 'none';
+  }, 4500);
+}
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+}
+
+function server(fn, args, ok) {
+  const a = (args || []).slice();
+
+  if (fn !== 'loginUser' && fn !== 'logoutUser') {
+    a.push(AUTH_TOKEN);
+  }
+
+  google.script.run
+    .withSuccessHandler(r => {
+      if (ok) ok(r);
+    })
+    .withFailureHandler(e => {
+      const m = e && e.message ? e.message : String(e);
+
+      if (m.includes('Sesi login')) {
+        AUTH_TOKEN = '';
+        $('loginOverlay').classList.remove('hidden');
+        $('loginError').textContent =
+          'Sesi berakhir, silakan login kembali.';
+      } else {
+        toast(m, true);
+      }
+    })[fn](...a);
+}
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+function doLogin() {
+  const u = $('loginUser').value;
+  const p = $('loginPass').value;
+
+  $('loginError').textContent = '';
+
+  google.script.run
+    .withSuccessHandler(r => {
+      AUTH_TOKEN = r.token;
+      CURRENT_ROLE = r.role;
+
+      $('loginOverlay').classList.add('hidden');
+
+      applyRoleUI();
+      init();
+    })
+    .withFailureHandler(e => {
+      $('loginError').textContent = e.message || String(e);
+    })
+    .loginUser(u, p);
+}
+
+function changeMyPasswordUI() {
+  const oldp = prompt('Masukkan password saat ini:');
+
+  if (oldp === null) return;
+
+  const newp = prompt('Masukkan password baru (minimal 8 karakter):');
+
+  if (newp === null) return;
+
+  server('changeMyPassword', [oldp, newp], r => {
+    toast(r.message);
+  });
+}
+
+function init() {
+  server('getInitialData', [], d => {
+    DATA = d;
+    CURRENT_ROLE = d.role || CURRENT_ROLE;
+
+    applyRoleUI();
+    render();
+  });
+}
+
+function applyRoleUI() {
+  const admin = String(CURRENT_ROLE).toLowerCase() === 'admin';
+
+  document.querySelectorAll('.admin-only,.admin-only-page')
+    .forEach(x => x.classList.toggle('hidden', !admin));
+
+  if (!admin) {
+    const active = document.querySelector('aside button.active');
+
+    if (
+      active &&
+      ['Item','Price','Storage','Users']
+        .includes(active.dataset.page)
+    ) {
+      document.querySelectorAll('aside button')
+        .forEach(b => b.classList.remove('active'));
+
+      const issued = document.querySelector(
+        'aside button[data-page="Issued"]'
+      );
+
+      if (issued) {
+        issued.classList.add('active');
+
+        document.querySelectorAll('.page')
+          .forEach(p => p.classList.remove('active'));
+
+        $('Issued').classList.add('active');
+      }
+    }
+  }
+}
+
+function refresh() {
+  server('getInitialData', [], d => {
+    DATA = d;
+    render();
+    toast('Data berhasil diperbarui.');
+  });
+}
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('button[data-page]');
+
+  if (!b || b.classList.contains('hidden')) return;
+
+  document.querySelectorAll('aside button')
+    .forEach(x => x.classList.remove('active'));
+
+  b.classList.add('active');
+
+  document.querySelectorAll('.page')
+    .forEach(x => x.classList.remove('active'));
+
+  $(b.dataset.page).classList.add('active');
+
+  if (b.dataset.page === 'Users') {
+    loadUsers();
+  }
+});
+
+/* =====================================================
+   GENERIC TABLE + FILTER
+===================================================== */
+
+function table(target, rows, cols, module) {
+  const old = TABLE_STATE[target];
+  TABLE_STATE[target] = {
+    rows: rows || [],
+    cols: cols,
+    module: module || '',
+    filters: old ? old.filters : {},
+    filterOpen: old ? old.filterOpen : {}
+  };
+
+  renderTable(target);
+}
+
+function renderTable(target) {
+  const st = TABLE_STATE[target];
+
+  if (!st) return;
+
+  const cols = st.cols;
+  const rows = st.rows;
+
+  const filtered = rows.filter(r => cols.every(c => {
+    const q = String(st.filters[c[0]] || '')
+      .toLowerCase().trim();
+
+    return !q ||
+      String(r[c[0]] == null ? '' : r[c[0]])
+        .toLowerCase().includes(q);
+  }));
+
+  if (!rows.length) {
+    $(target).innerHTML = '<p class="muted">Belum ada data.</p>';
+    return;
+  }
+
+  let html = '<div class="tablewrap"><table><thead><tr>';
+
+  html += cols.map(c =>
+    '<th>' + esc(c[1]) +
+    ' <button class="filter-toggle" title="Filter ' +
+    esc(c[1]) +
+    '" onclick="toggleColumnFilter(\'' +
+    target + '\',\'' + c[0] +
+    '\')">⏷</button></th>'
+  ).join('');
+
+  if (st.module) {
+    html += '<th>Status</th><th>Action</th>';
+  }
+
+  html += '</tr><tr class="filterrow">';
+
+  html += cols.map(c =>
+    '<th class="filtercell ' +
+    (st.filterOpen[c[0]] ? 'open' : '') +
+    '"><input class="colfilter" placeholder="Cari ' +
+    esc(c[1]) +
+    '..." value="' +
+    esc(st.filters[c[0]] || '') +
+    '" oninput="setColumnFilter(\'' +
+    target + '\',\'' + c[0] +
+    '\',this.value)"></th>'
+  ).join('');
+
+  if (st.module) {
+    html += '<th></th><th></th>';
+  }
+
+  html += '</tr></thead><tbody>';
+
+  filtered.forEach(r => {
+    html += '<tr>';
+
+    cols.forEach(c => {
+      html += '<td>' + esc(r[c[0]]) + '</td>';
+    });
+
+    if (
+      st.module === 'Issued' ||
+      st.module === 'Received' ||
+      st.module === 'Transfer'
+    ) {
+      html += '<td>' + esc(r.Status) + '</td><td class="actions">';
+
+      if (
+        r.Status !== 'APPROVED' ||
+        String(CURRENT_ROLE).toLowerCase() === 'admin'
+      ) {
+        html +=
+          '<button class="btn gray mini" onclick="editTx(\'' +
+          st.module + '\',\'' + r.Header_ID +
+          '\')">Edit</button>' +
+
+          '<button class="btn red mini" onclick="removeTx(\'' +
+          st.module + '\',\'' + r.Header_ID +
+          '\')">Delete</button>';
+      }
+
+      html += '</td>';
+
+    } else if (st.module === 'Item') {
+      html +=
+        '<td></td><td class="actions">' +
+        '<button class="btn gray mini" onclick="editItem(\'' +
+        esc(r.Item_Number) + '\')">Edit</button>' +
+        '<button class="btn red mini" onclick="removeItem(\'' +
+        esc(r.Item_Number) + '\')">Delete</button>' +
+        '</td>';
+
+    } else if (st.module === 'Price') {
+      html +=
+        '<td></td><td class="actions">' +
+        '<button class="btn gray mini" onclick="editPrice(\'' +
+        esc(r.Price_ID) + '\')">Edit</button>' +
+        '<button class="btn red mini" onclick="removePrice(\'' +
+        esc(r.Price_ID) + '\')">Delete</button>' +
+        '</td>';
+    }
+
+    html += '</tr>';
+  });
+
+  html += '</tbody></table></div>';
+
+  html +=
+    '<div class="muted" style="font-size:10px;margin:4px 2px">' +
+    'Menampilkan ' + filtered.length +
+    ' dari ' + rows.length + ' baris.</div>';
+
+  $(target).innerHTML = html;
+}
+
+function toggleColumnFilter(target, key) {
+  const st = TABLE_STATE[target];
+
+  if (!st) return;
+
+  st.filterOpen[key] = !st.filterOpen[key];
+
+  renderTable(target);
+
+  if (st.filterOpen[key]) {
+    const inputs = $(target).querySelectorAll('.colfilter');
+    const idx = st.cols.findIndex(c => c[0] === key);
+
+    if (inputs[idx]) inputs[idx].focus();
+  }
+}
+
+function setColumnFilter(target, key, value) {
+  const st = TABLE_STATE[target];
+
+  if (!st) return;
+
+  st.filters[key] = value;
+
+  renderTable(target);
+
+  if (st.filterOpen[key]) {
+    const inputs = $(target).querySelectorAll('.colfilter');
+    const idx = st.cols.findIndex(c => c[0] === key);
+
+    if (inputs[idx]) {
+      inputs[idx].focus();
+      inputs[idx].setSelectionRange(value.length, value.length);
+    }
+  }
+}
+
+/* =====================================================
+   EXPORT EXCEL / PDF
+===================================================== */
+
+function exportTable(target, type) {
+  const st = TABLE_STATE[target];
+
+  if (!st) return;
+
+  const visible = st.rows.filter(r => st.cols.every(c => {
+    const q = String(st.filters[c[0]] || '')
+      .toLowerCase().trim();
+
+    return !q ||
+      String(r[c[0]] == null ? '' : r[c[0]])
+        .toLowerCase().includes(q);
+  }));
+
+  const headers = st.cols.map(c => c[1]);
+
+  if (st.module) headers.push('Status');
+
+  const rows = visible.map(r => {
+    const a = st.cols.map(c => r[c[0]] == null ? '' : r[c[0]]);
+
+    if (st.module) a.push(r.Status || '');
+
+    return a;
+  });
+
+  const title = target === 'tblStock'
+    ? 'Stock_' + stockStorageSelected.replace(/\s+/g, '_')
+    : target;
+
+  server('exportTableFile', [{
+    title: title,
+    type: type,
+    headers: headers,
+    rows: rows
+  }], file => {
+    const bytes = Uint8Array.from(
+      atob(file.base64),
+      c => c.charCodeAt(0)
+    );
+
+    const blob = new Blob([bytes], { type: file.mimeType });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = file.filename;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
+    toast('File ' + file.filename + ' berhasil dibuat.');
+  });
+}
+
+/* =====================================================
+   TABLE COLUMNS
+===================================================== */
+
+const issuedCols = [
+  ['Week','Week'],
+  ['Monthly','Monthly'],
+  ['Actual_Date','Actual Date'],
+  ['MSR_Number','MSR Number'],
+  ['Oracle_Number','Oracle Number'],
+  ['Shipment_Number','Shipment Number'],
+  ['Item_Number','Item Number'],
+  ['Item_Description','Item Description'],
+  ['Type','Type'],
+  ['Brand','Brand'],
+  ['Qty_Usage','Qty Usage'],
+  ['UoM','UoM'],
+  ['Hub_Storage','HUB-STORAGE'],
+  ['Organaiser','ORGANAISER'],
+  ['Price_Unit','Price Unit'],
+  ['Total_Price','Total Price'],
+  ['Remarks','Remarks']
+];
+
+const receivedCols = [
+  ['Actual_Date','Date'],
+  ['Oracle_Number','Transaksi Oracle Number'],
+  ['SJ_Number','SJ Number'],
+  ['SOR_Number','SOR Number'],
+  ['PO_Number','PO Number'],
+  ['Storage_To','Storage To'],
+  ['Item_Number','Item Number'],
+  ['Item_Description','Item Description'],
+  ['Type','Type'],
+  ['Brand','Brand'],
+  ['Qty_Rcv','Qty Rcv'],
+  ['UoM','UoM'],
+  ['Price_Unit','Price Unit'],
+  ['Total_Price','Total Price'],
+  ['Vendor','Vendor'],
+  ['Remarks','Remarks']
+];
+
+const transferCols = [
+  ['Actual_Date','Date'],
+  ['DD_Number','No DD'],
+  ['Unit','Unit'],
+  ['Operator','Operator'],
+  ['Storage_From','Storage From'],
+  ['Storage_To','Storage To'],
+  ['Item_Number','Item Number'],
+  ['Item_Description','Item Description'],
+  ['Type','Type'],
+  ['Brand','Brand'],
+  ['UoM','UoM'],
+  ['Qty','Qty'],
+  ['Remarks','Remarks']
+];
+
+/* =====================================================
+   STOCK DISPLAY
+===================================================== */
+
+function setStockStorage(code) {
+  stockStorageSelected = code;
+
+  renderStock();
+
+  ['HUBWHW1', 'HUBWHW2', 'ALL STOCK'].forEach(k => {
+    const id = k === 'ALL STOCK' ? 'tabALLSTOCK' : 'tab' + k;
+
+    $(id).className = 'btn ' + (code === k ? 'active' : 'gray');
+  });
+
+  const notes = {
+    HUBWHW1:
+      'Menampilkan seluruh master item dan akumulasi transaksi HUBWHW1.',
+    HUBWHW2:
+      'Menampilkan seluruh master item dan akumulasi transaksi HUBWHW2.',
+    'ALL STOCK':
+      'Menampilkan akumulasi HUBWHW1 + HUBWHW2. Transfer In dan Transfer Out tetap ditampilkan sebagai total transaksi.'
+  };
+
+  $('stockNote').textContent = notes[code];
+}
+
+function renderStock() {
+  const masterItems = DATA.items || [];
+  const stockData = DATA.stock || [];
+
+  const stockMap = {};
+
+  stockData.forEach(x => {
+    const key = String(x.Storage_Code) + '|' + String(x.Item_Number);
+    stockMap[key] = x;
+  });
+
+  let rows = [];
+
+  if (
+    stockStorageSelected === 'HUBWHW1' ||
+    stockStorageSelected === 'HUBWHW2'
+  ) {
+    const storage = stockStorageSelected;
+
+    // Semua item master ditampilkan.
+    // Item tanpa transaksi memiliki nilai 0.
+    rows = masterItems.map(item => {
+      const stock = stockMap[
+        storage + '|' + String(item.Item_Number)
+      ] || {};
+
+      return {
+        Item_Number: item.Item_Number,
+        Item_Description: item.Item_Description,
+        Type: item.Type,
+        Brand: item.Brand,
+        UoM: item.UoM,
+        Received: Number(stock.Received || 0),
+        Issued: Number(stock.Issued || 0),
+        Transfer_In: Number(stock.Transfer_In || 0),
+        Transfer_Out: Number(stock.Transfer_Out || 0),
+        SOH: Number(stock.SOH || 0)
+      };
+    });
+
+  } else {
+    // ALL STOCK = HUBWHW1 + HUBWHW2.
+    // Transfer In/Out ditampilkan sebagai total transaksi.
+    rows = masterItems.map(item => {
+      const s1 = stockMap[
+        'HUBWHW1|' + String(item.Item_Number)
+      ] || {};
+
+      const s2 = stockMap[
+        'HUBWHW2|' + String(item.Item_Number)
+      ] || {};
+
+      const received =
+        Number(s1.Received || 0) +
+        Number(s2.Received || 0);
+
+      const issued =
+        Number(s1.Issued || 0) +
+        Number(s2.Issued || 0);
+
+      const transferIn =
+        Number(s1.Transfer_In || 0) +
+        Number(s2.Transfer_In || 0);
+
+      const transferOut =
+        Number(s1.Transfer_Out || 0) +
+        Number(s2.Transfer_Out || 0);
+
+      return {
+        Item_Number: item.Item_Number,
+        Item_Description: item.Item_Description,
+        Type: item.Type,
+        Brand: item.Brand,
+        UoM: item.UoM,
+        Received: received,
+        Issued: issued,
+        Transfer_In: transferIn,
+        Transfer_Out: transferOut,
+        SOH: received - issued + transferIn - transferOut
+      };
+    });
+  }
+
+  const cols = [
+    ['Item_Number','Item Number'],
+    ['Item_Description','Item Description'],
+    ['Type','Type'],
+    ['Brand','Brand'],
+    ['UoM','UoM'],
+    ['Received','Received (+)'],
+    ['Issued','Issued (-)'],
+    ['Transfer_In','Transfer In (+)'],
+    ['Transfer_Out','Transfer Out (-)'],
+    ['SOH','SOH']
+  ];
+
+  table('tblStock', rows, cols);
+}
+
+/* =====================================================
+   RENDER ALL DATA
+===================================================== */
+
+function render() {
+  table('tblIssued', DATA.issued, issuedCols, 'Issued');
+  table('tblReceived', DATA.received, receivedCols, 'Received');
+  table('tblTransfer', DATA.transfers, transferCols, 'Transfer');
+
+  renderStock();
+
+  // Dashboard Stock per Storage
+  $('dashStock').innerHTML = '';
+
+  ['HUBWHW1', 'HUBWHW2'].forEach(k => {
+    const total = DATA.stock
+      .filter(x => x.Storage_Code === k)
+      .reduce((a, x) => a + Number(x.SOH || 0), 0);
+
+    $('dashStock').innerHTML +=
+      '<div class="card" style="display:inline-block;margin:5px">' +
+      '<small>' + esc(k) + '</small>' +
+      '<strong>' + total.toLocaleString() + '</strong>' +
+      '</div>';
+  });
+
+  $('mItems').textContent = DATA.items.length;
+
+  $('mReceived').textContent = DATA.received
+    .filter(x => x.Status === 'APPROVED')
+    .reduce((a, x) => a + Number(x.Qty_Rcv || 0), 0)
+    .toLocaleString();
+
+  $('mIssued').textContent = DATA.issued
+    .filter(x => x.Status === 'APPROVED')
+    .reduce((a, x) => a + Number(x.Qty_Usage || 0), 0)
+    .toLocaleString();
+
+  $('mStock').textContent = DATA.stock
+    .filter(x => ['HUBWHW1', 'HUBWHW2'].includes(x.Storage_Code))
+    .reduce((a, x) => a + Number(x.SOH || 0), 0)
+    .toLocaleString();
+
+  // Master Item
+  table(
+    'tblItems',
+    DATA.items,
+    [
+      ['Item_Number','Item Number'],
+      ['Item_Description','Description'],
+      ['Type','Type'],
+      ['Brand','Brand'],
+      ['UoM','UoM']
+    ],
+    'Item'
+  );
+
+  // PO Price
+  table(
+    'tblPrices',
+    DATA.prices,
+    [
+      ['Item_Number','Item Number'],
+      ['Item_Description','Description'],
+      ['PO_Number','PO Number'],
+      ['Price_Unit','Price Unit'],
+      ['Effective_Date','Effective Date']
+    ],
+    'Price'
+  );
+
+  // Storage
+  table(
+    'tblStorages',
+    DATA.storages,
+    [
+      ['Storage_Code','Storage Code'],
+      ['Storage_Name','Storage Name'],
+      ['Location','Location'],
+      ['Organaiser','Organaiser']
+    ]
+  );
+
+  // Datalist Item
+  $('itemsList').innerHTML = DATA.items.map(x =>
+    '<option value="' + esc(x.Item_Number) + '">' +
+    esc(x.Item_Description) +
+    '</option>'
+  ).join('');
+
+  setStockStorage(stockStorageSelected);
+}
+
+/* =====================================================
+   TRANSACTION FORM HELPERS
+===================================================== */
+
+function field(label, name, type = 'text', value = '', opts = null) {
+  let input = '';
+
+  if (type === 'select') {
+    input =
+      '<select name="' + name + '">' +
+      (opts || []).map(o =>
+        '<option value="' + esc(o.value) + '" ' +
+        (String(o.value) === String(value) ? 'selected' : '') +
+        '>' + esc(o.label) + '</option>'
+      ).join('') +
+      '</select>';
+
+  } else {
+    input =
+      '<input name="' + name + '" type="' + type +
+      '" value="' + esc(value) + '" ' +
+      ([
+        'Week',
+        'Actual_Date',
+        'MSR_Number',
+        'Hub_Storage',
+        'SJ_Number',
+        'SOR_Number',
+        'PO_Number',
+        'Storage_To',
+        'DD_Number',
+        'Unit',
+        'Operator',
+        'Storage_From'
+      ].includes(name) ? 'required' : '') +
+      '>';
+  }
+
+  return (
+    '<div class="field">' +
+    '<label>' + label + '</label>' +
+    input +
+    '</div>'
+  );
+}
+
+/* =====================================================
+   OPEN TRANSACTION
+===================================================== */
+
+function openTx(module, existing = null) {
+  currentModule = module;
+  editHeaderId = existing ? existing.Header_ID : '';
+
+  $('txTitle').textContent =
+    (existing ? 'Edit ' : 'Tambah ') + module;
+
+  $('txHeader').innerHTML = '';
+
+  const stores = DATA.storages.map(s => ({
+    value: s.Storage_Code,
+    label: s.Storage_Code + ' - ' + s.Storage_Name
+  }));
+
+  const issuedStores = [
+    { value: 'WST01', label: 'WST01' },
+    { value: 'WST02', label: 'WST02' }
+  ];
+
+  const receivedStores = [
+    { value: 'HUBWHW1', label: 'HUBWHW1' },
+    { value: 'HUBWHW2', label: 'HUBWHW2' }
+  ];
+
+  const date = existing
+    ? existing.Actual_Date
+    : new Date().toISOString().slice(0, 10);
+
+  let html = '';
+
+  if (module === 'Issued') {
+    html += field('Week', 'Week', 'text', existing ? existing.Week : '');
+    html += field('Actual Date', 'Actual_Date', 'date', date);
+    html += field('MSR Number', 'MSR_Number', 'text', existing ? existing.MSR_Number : '');
+    html += field('HUB-STORAGE', 'Hub_Storage', 'select',
+      existing ? existing.Hub_Storage : '', issuedStores);
+  }
+
+  if (module === 'Received') {
+    html += field('Date', 'Actual_Date', 'date', date);
+    html += field('SJ Number', 'SJ_Number', 'text', existing ? existing.SJ_Number : '');
+    html += field('SOR Number', 'SOR_Number', 'text', existing ? existing.SOR_Number : '');
+    html += field('PO Number', 'PO_Number', 'text', existing ? existing.PO_Number : '');
+    html += field('Storage To', 'Storage_To', 'select',
+      existing ? existing.Storage_To : '', receivedStores);
+    html += field('Vendor', 'Vendor', 'text', existing ? existing.Vendor : '');
+  }
+
+  if (module === 'Transfer') {
+    html += field('Date', 'Actual_Date', 'date', date);
+    html += field('No DD', 'DD_Number', 'text', existing ? existing.DD_Number : '');
+    html += field('Unit', 'Unit', 'text', existing ? existing.Unit : '');
+    html += field('Operator', 'Operator', 'text', existing ? existing.Operator : '');
+    html += field('Storage From', 'Storage_From', 'select',
+      existing ? existing.Storage_From : '', stores);
+    html += field('Storage To', 'Storage_To', 'select',
+      existing ? existing.Storage_To : '', stores);
+  }
+
+  $('txHeader').innerHTML = html;
+  $('detailRows').innerHTML = '';
+
+  let details = [];
+
+  if (existing) {
+    const list = DATA[
+      { Issued: 'issued', Received: 'received', Transfer: 'transfers' }[module]
+    ].filter(x => x.Header_ID === existing.Header_ID);
+
+    details = list;
+  }
+
+  if (details.length) {
+    details.forEach(d => addDetail(d));
+  } else {
+    addDetail();
+  }
+
+  $('txModal').classList.add('show');
+}
+
+function findHeader(module, id) {
+  return DATA[
+    { Issued: 'issued', Received: 'received', Transfer: 'transfers' }[module]
+  ].find(x => x.Header_ID === id);
+}
+
+function editTx(module, id) {
+  const row = findHeader(module, id);
+
+  if (row) openTx(module, row);
+}
+
+function closeTx() {
+  $('txModal').classList.remove('show');
+}
+
+/* =====================================================
+   TRANSACTION DETAIL ROW
+===================================================== */
+
+function addDetail(d = {}) {
+  const m = currentModule;
+
+  let html = '<div class="detailrow">';
+
+  if (m === 'Issued') {
+    html +=
+      '<input placeholder="Oracle Number" data-k="Oracle_Number" value="' +
+      esc(d.Oracle_Number) + '">' +
+
+      '<input placeholder="Shipment Number" data-k="Shipment_Number" value="' +
+      esc(d.Shipment_Number) + '">';
+  }
+
+  if (m === 'Received') {
+    html +=
+      '<input placeholder="Oracle Number" data-k="Oracle_Number" value="' +
+      esc(d.Oracle_Number) + '">';
+  }
+
+  html +=
+    '<input list="itemsList" placeholder="Item Number" data-k="Item_Number" value="' +
+    esc(d.Item_Number) +
+    '" onchange="lookupItem(this)">';
+
+  const qtyKey =
+    m === 'Issued'
+      ? 'Qty_Usage'
+      : m === 'Received'
+        ? 'Qty_Rcv'
+        : 'Qty';
+
+  html +=
+    '<input placeholder="Qty" type="number" min="0.0001" step="any" data-k="' +
+    qtyKey +
+    '" value="' + esc(d[qtyKey]) + '">';
+
+  html +=
+    '<input placeholder="Remarks" data-k="Remarks" value="' +
+    esc(d.Remarks) + '">' +
+
+    '<button class="btn red mini" onclick="this.parentElement.remove()">X</button>' +
+    '</div>';
+
+  $('detailRows').insertAdjacentHTML('beforeend', html);
+}
+
+function lookupItem(input) {
+  const it = DATA.items.find(
+    x => String(x.Item_Number) === String(input.value)
+  );
+
+  if (!it) {
+    toast('Item Number tidak ditemukan di List Item.', true);
+    return;
+  }
+
+  input.title =
+    it.Item_Description + ' | ' +
+    it.Type + ' | ' +
+    it.Brand + ' | ' +
+    it.UoM;
+}
+
+/* =====================================================
+   SAVE TRANSACTION
+===================================================== */
+
+function submitTx() {
+  const header = {};
+
+  $('txHeader').querySelectorAll('[name]').forEach(x => {
+    header[x.name] = x.value;
+  });
+
+  if (editHeaderId) {
+    header.Header_ID = editHeaderId;
+  }
+
+  const details = [
+    ...$('detailRows').querySelectorAll('.detailrow')
+  ].map(row => {
+    const o = {};
+
+    row.querySelectorAll('[data-k]').forEach(x => {
+      o[x.dataset.k] = x.value;
+    });
+
+    return o;
+  });
+
+  if (!details.length) {
+    toast('Tambahkan minimal satu detail.', true);
+    return;
+  }
+
+  const fn = {
+    Issued: 'saveIssued',
+    Received: 'saveReceived',
+    Transfer: 'saveTransfer'
+  }[currentModule];
+
+  header.details = details;
+
+  server(fn, [header], r => {
+    toast(r.message || 'Berhasil disimpan.');
+
+    closeTx();
+    refresh();
+  });
+}
+
+/* =====================================================
+   APPROVAL / DELETE TRANSACTION
+===================================================== */
+
+
+function searchApproval(module){const ref=$('approvalRef'+module).value.trim();if(!ref){toast('Nomor transaksi wajib diisi.',true);return;}$('approvalResult'+module).innerHTML='<p class="muted">Mencari transaksi...</p>';server('findTransactionForApproval',[module,ref],r=>renderApprovalResult(module,r));}
+function renderApprovalResult(module,result){
+ const target=$('approvalResult'+module),h=result.header||{},status=String(result.status||'PENDING').toUpperCase();
+ const fields={Issued:[['Tanggal',h.Actual_Date],['MSR Number',h.MSR_Number],['Hub Storage',h.Hub_Storage],['Week',h.Week]],Received:[['Tanggal',h.Actual_Date],['SJ Number',h.SJ_Number],['SOR Number',h.SOR_Number],['PO Number',h.PO_Number],['Storage To',h.Storage_To],['Vendor',h.Vendor]],Transfer:[['Tanggal',h.Actual_Date],['DD Number',h.DD_Number],['Unit',h.Unit],['Operator',h.Operator],['Storage From',h.Storage_From],['Storage To',h.Storage_To]]}[module];
+ let out='<div><p><b>Status: '+esc(status)+'</b></p><div class="gridform">';fields.forEach(p=>out+='<div><small>'+esc(p[0])+'</small><div><b>'+esc(p[1]||'-')+'</b></div></div>');
+ out+='</div><h4>Daftar Item ('+result.items.length+')</h4><div class="tablewrap"><table><thead><tr><th>Item Number</th><th>Description</th><th>Type</th><th>Brand</th><th>Qty</th><th>UoM</th><th>Remarks</th></tr></thead><tbody>';
+ result.items.forEach(x=>out+='<tr><td>'+esc(x.Item_Number)+'</td><td>'+esc(x.Item_Description)+'</td><td>'+esc(x.Type)+'</td><td>'+esc(x.Brand)+'</td><td>'+esc(x.Qty)+'</td><td>'+esc(x.UoM)+'</td><td>'+esc(x.Remarks)+'</td></tr>');
+ out+='</tbody></table></div>';
+ if(status==='PENDING')out+='<div class="head-actions"><button class="btn green" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="APPROVED">Approve Semua Item</button><button class="btn gray" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="REJECTED">Reject Semua Item</button></div>';else out+='<p class="muted">Transaksi sudah diproses.</p>';
+ target.innerHTML=out+'</div>';target.querySelectorAll('[data-decision]').forEach(x=>x.addEventListener('click',()=>reviewSearchedTransaction(x.dataset.mod,x.dataset.ref,x.dataset.decision)));
+}
+function reviewSearchedTransaction(module,reference,decision){if(!confirm((decision==='APPROVED'?'Approve':'Reject')+' seluruh item transaksi '+reference+'?'))return;server('reviewTransactionByReference',[module,reference,decision],r=>{toast(r.message||'Status diperbarui.');refresh();searchApproval(module);});}
+function review(m, id, decision) {
+  if (!confirm('Yakin ' + decision + ' transaksi ini?')) return;
+
+  server('reviewTransaction', [m, id, decision], r => {
+    toast(r.message);
+    refresh();
+  });
+}
+
+function removeTx(m, id) {
+  if (!confirm(
+    'Hapus transaksi ini? Data yang dihapus tidak dapat dikembalikan.'
+  )) return;
+
+  server('deleteTransaction', [m, id], r => {
+    toast(r.message);
+    refresh();
+  });
+}
+
+/* =====================================================
+   MASTER ITEM FORM
+===================================================== */
+
+function resetItemForm() {
+  ['itNum','itDesc','itType','itBrand','itUom'].forEach(id => {
+    $(id).value = '';
+  });
+
+  $('itNum').disabled = false;
+}
+
+function saveItem() {
+  server('saveMasterItem', [{
+    Item_Number: $('itNum').value,
+    Item_Description: $('itDesc').value,
+    Type: $('itType').value,
+    Brand: $('itBrand').value,
+    UoM: $('itUom').value
+  }], r => {
+    toast(r.message);
+    resetItemForm();
+    refresh();
+  });
+}
+
+function editItem(id) {
+  const x = DATA.items.find(
+    a => String(a.Item_Number) === String(id)
+  );
+
+  if (!x) return;
+
+  $('itNum').value = x.Item_Number;
+  $('itNum').disabled = true;
+
+  $('itDesc').value = x.Item_Description;
+  $('itType').value = x.Type;
+  $('itBrand').value = x.Brand;
+  $('itUom').value = x.UoM;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function removeItem(id) {
+  if (!confirm('Hapus Item ' + id + '?')) return;
+
+  server('deleteMasterItem', [id], r => {
+    toast(r.message);
+    refresh();
+  });
+}
+
+/* =====================================================
+   PO PRICE FORM
+===================================================== */
+
+function resetPriceForm() {
+  ['prItem','prPO','prPrice','prDate'].forEach(id => {
+    $(id).value = '';
+  });
+
+  $('prItem').disabled = false;
+}
+
+function savePrice() {
+  server('savePOPrice', [{
+    Item_Number: $('prItem').value,
+    PO_Number: $('prPO').value,
+    Price_Unit: $('prPrice').value,
+    Effective_Date: $('prDate').value
+  }], r => {
+    toast(r.message);
+    resetPriceForm();
+    refresh();
+  });
+}
+
+function editPrice(id) {
+  const x = DATA.prices.find(
+    a => String(a.Price_ID) === String(id)
+  );
+
+  if (!x) return;
+
+  $('prItem').value = x.Item_Number;
+  $('prItem').disabled = true;
+
+  $('prPO').value = x.PO_Number;
+  $('prPrice').value = x.Price_Unit;
+  $('prDate').value = x.Effective_Date;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function removePrice(id) {
+  if (!confirm('Hapus data PO Price ini?')) return;
+
+  server('deletePOPrice', [id], r => {
+    toast(r.message);
+    refresh();
+  });
+}
+
+/* =====================================================
+   STORAGE FORM
+===================================================== */
+
+function resetStorageForm() {
+  ['stCode','stName','stLoc','stOrg'].forEach(id => {
+    $(id).value = '';
+  });
+}
+
+function saveStorage() {
+  const p = {
+    Storage_Code: $('stCode').value,
+    Storage_Name: $('stName').value,
+    Location: $('stLoc').value,
+    Organaiser: $('stOrg').value
+  };
+
+  server('saveStorage', [p], r => {
+    toast(r.message);
+    resetStorageForm();
+    refresh();
+  });
+}
+
+/* =====================================================
+   USER MANAGEMENT
+===================================================== */
+
+function createNewUser() {
+  server('createUser', [{
+    Name: $('uName').value,
+    User_Name: $('uUser').value,
+    Password: $('uPass').value,
+    Email: $('uEmail').value
+  }], r => {
+    toast(r.message);
+
+    ['uName','uUser','uPass','uEmail'].forEach(id => {
+      $(id).value = '';
+    });
+
+    loadUsers();
+  });
+}
+
+function loadUsers() {
+  server('listUsers', [], rows => {
+    let html =
+      '<div class="tablewrap"><table><thead><tr>' +
+      '<th>Nama</th>' +
+      '<th>User Name</th>' +
+      '<th>Role</th>' +
+      '<th>Status</th>' +
+      '<th>Action</th>' +
+      '</tr></thead><tbody>';
+
+    rows.forEach(u => {
+      const inactive = String(u.Active).toUpperCase() === 'FALSE';
+
+      html +=
+        '<tr>' +
+        '<td>' + esc(u.Name) + '</td>' +
+        '<td>' + esc(u.User_Name) + '</td>' +
+        '<td>' + esc(u.Role) + '</td>' +
+        '<td>' + (inactive ? 'Nonaktif' : 'Aktif') + '</td>' +
+        '<td>';
+
+      if (String(u.Role).toLowerCase() === 'admin') {
+        html += '—';
+      } else {
+        html +=
+          '<button class="btn mini ' +
+          (inactive ? 'green' : 'red') +
+          '" onclick="toggleUser(\'' +
+          u.User_ID + '\',' + (inactive ? 'true' : 'false') +
+          ')">' +
+          (inactive ? 'Aktifkan' : 'Nonaktifkan') +
+          '</button>';
+      }
+
+      html += '</td></tr>';
+    });
+
+    html += '</tbody></table></div>';
+
+    $('usersTable').innerHTML = html;  });
+}
+
+function toggleUser(id, active) {
+  server('setUserActive', [id, active], r => {
+    toast(r.message);
+    loadUsers();
+  });
+}
+</script>
+
+</body>
+</html>

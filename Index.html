@@ -1132,17 +1132,24 @@ td.currency-cell{
   #Dashboard .dash-welcome h2 { font-size: 21px !important; }
 }
 
-/* Keep table headers fixed while scrolling; hide only the vertical scrollbar.
-   Horizontal scrollbar remains available for wide tables. */
-.tablewrap {
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  scrollbar-width: thin;
-  scrollbar-color: #3199b5 #d9edf3;
+/* Hide only the OUTER page scrollbar. Keep page scrolling functional.
+   Table scrollbars (horizontal and vertical) remain visible. */
+html, body {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
-.tablewrap::-webkit-scrollbar:vertical {
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
   width: 0 !important;
   height: 0 !important;
+}
+
+/* Keep both table scroll directions available and preserve sticky headers. */
+.tablewrap {
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #3199b5 #d9edf3 !important;
 }
 .tablewrap thead th {
   position: sticky !important;

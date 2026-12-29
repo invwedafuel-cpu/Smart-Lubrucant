@@ -2607,6 +2607,141 @@ aside#nav .sidebar-logout{color:#fff!important;background:#ffffff18!important}
       font-weight: 600 !important;
     }
   </style>
+  <style id="login-page-modern-refresh">
+    .login-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 28px !important;
+      overflow-y: auto !important;
+      background:
+        radial-gradient(ellipse at 12% 15%, rgba(35, 137, 193, .14), transparent 38%),
+        radial-gradient(ellipse at 88% 85%, rgba(19, 160, 147, .13), transparent 36%),
+        linear-gradient(135deg, #eaf2f8 0%, #f5f8fb 48%, #e8f1f6 100%) !important;
+    }
+    .login-box.login-box-modern {
+      box-sizing: border-box !important;
+      width: min(440px, 100%) !important;
+      padding: 38px 40px 25px !important;
+      border: 1px solid rgba(255,255,255,.9) !important;
+      border-radius: 20px !important;
+      background: rgba(255,255,255,.97) !important;
+      box-shadow: 0 24px 70px rgba(24, 55, 82, .14), 0 3px 12px rgba(24,55,82,.05) !important;
+      color: #1e293b !important;
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #e8eef3;
+    }
+    .login-brand img {
+      display: block;
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+    .login-brand-name {
+      color: #183b57;
+      font-size: 15px;
+      font-weight: 850;
+      letter-spacing: .09em;
+      line-height: 1.4;
+    }
+    .login-brand-sub {
+      margin-top: 3px;
+      color: #0e8b91;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+    .login-heading { margin: 27px 0 24px; }
+    .login-heading h2 {
+      margin: 0 0 7px !important;
+      color: #183b57 !important;
+      font-size: 27px !important;
+      font-weight: 800 !important;
+      letter-spacing: -.045em !important;
+    }
+    .login-heading p {
+      margin: 0;
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .login-form { display: flex; flex-direction: column; }
+    .login-form label {
+      margin: 0 0 8px !important;
+      color: #334b5e !important;
+      font-size: 12px !important;
+      font-weight: 750 !important;
+    }
+    .login-form input {
+      box-sizing: border-box !important;
+      width: 100% !important;
+      height: 48px !important;
+      margin: 0 0 19px !important;
+      padding: 0 14px !important;
+      border: 1px solid #d7e1e9 !important;
+      border-radius: 9px !important;
+      outline: none !important;
+      background: #fbfdff !important;
+      color: #1e293b !important;
+      font-family: inherit !important;
+      font-size: 14px !important;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .login-form input:focus {
+      border-color: #2586bd !important;
+      background: #fff !important;
+      box-shadow: 0 0 0 4px rgba(37,134,189,.12) !important;
+    }
+    .login-form input::placeholder { color: #9aa9b6; }
+    .login-error { min-height: 17px !important; margin: -7px 0 8px !important; }
+    .login-submit {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 12px !important;
+      width: 100% !important;
+      min-height: 49px !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 9px !important;
+      background: linear-gradient(100deg, #176fc1, #229eaa) !important;
+      color: #fff !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      letter-spacing: .09em !important;
+      box-shadow: 0 7px 16px rgba(31,125,174,.2) !important;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .login-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(31,125,174,.27) !important;
+    }
+    .login-footer {
+      margin-top: 25px;
+      padding-top: 16px;
+      border-top: 1px solid #edf1f5;
+      color: #9aa8b4;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+    @media(max-width:520px) {
+      .login-overlay { padding: 18px !important; }
+      .login-box.login-box-modern { padding: 29px 24px 21px !important; border-radius: 16px !important; }
+      .login-heading h2 { font-size: 24px !important; }
+    }
+  </style>
   <style id="table-first-column-inset">
     /* Give the first table column a little more breathing room from the left edge */
     .tablewrap table thead th:first-child,
@@ -2620,22 +2755,29 @@ aside#nav .sidebar-logout{color:#fff!important;background:#ffffff18!important}
 
 <!-- LOGIN -->
 <div class="login-overlay" id="loginOverlay">
-  <div class="login-box">
-    <h2>Login Inventory</h2>
+  <div class="login-box login-box-modern">
+    <div class="login-brand">
+      <img src="https://media.licdn.com/dms/image/v2/C560BAQE_H3VSdT-V5g/company-logo_200_200/company-logo_200_200/0/1630662699314/pt_samudera_mulia_abadi_logo?e=2147483647&v=beta&t=2AegiZHqk5A1VNL922l4d4WEB2WpELKi6-eVaZ1PFOo" alt="SMA">
+      <div>
+        <div class="login-brand-name">SMART LUBRICANT</div>
+        <div class="login-brand-sub">INVENTORY MANAGEMENT</div>
+      </div>
+    </div>
+    <div class="login-heading">
+      <h2>Selamat Datang</h2>
+      <p>Masuk untuk melanjutkan ke sistem inventory.</p>
+    </div>
+    <form class="login-form" onsubmit="event.preventDefault();doLogin();">
+      <label for="loginUser">User Name</label>
+      <input id="loginUser" autocomplete="username" placeholder="Masukkan user name" required>
 
-    <label>User Name</label>
-    <input id="loginUser" autocomplete="username" placeholder="User Name">
+      <label for="loginPass">Password</label>
+      <input id="loginPass" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
 
-    <label>Password</label>
-    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
-
-    <div id="loginError" class="login-error"></div>
-
-    <button class="btn" style="width:100%" onclick="doLogin()">Login</button>
-
-    <p class="muted" style="font-size:11px;margin-bottom:0">
-      Login awal: admin / Admin123!
-    </p>
+      <div id="loginError" class="login-error" role="alert"></div>
+      <button class="btn login-submit" type="submit">LOGIN <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="login-footer">PT SAMUDERA MULIA ABADI</div>
   </div>
 </div>
 

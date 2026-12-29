@@ -3346,7 +3346,19 @@ function changeMyPasswordUI() {
 
 let INITIAL_LOAD_ID = 0;
 let INITIAL_LOAD_TIMEOUT = null;
+let FULL_DATA_LOAD_ID = 0;
+let FULL_DATA_LOAD_TIMEOUT = null;
 
+function resetLoginButton() {
+  const button = document.querySelector('.login-submit');
+  if (button) {
+    button.disabled = false;
+    button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
+  }
+}
+
+// Open the application as soon as authentication is confirmed.
+// The heavier transaction and stock data is loaded after the login overlay closes.
 function init() {
   const loadId = ++INITIAL_LOAD_ID;
   const token = AUTH_TOKEN;
@@ -3354,78 +3366,81 @@ function init() {
   if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
   INITIAL_LOAD_TIMEOUT = setTimeout(() => {
     if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
-    ++INITIAL_LOAD_ID; // Ignore any late response from the timed-out request.
-    AUTH_TOKEN = '';
-    CURRENT_ROLE = '';
-    try {
-      localStorage.removeItem('smartLubricantAuthToken');
-      sessionStorage.removeItem('smartLubricantAuthToken');
-    } catch (e) {}
-    const button = document.querySelector('.login-submit');
-    if (button) {
-      button.disabled = false;
-      button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
-    }
+    resetLoginButton();
     $('loginError').textContent =
-      'Login berhasil, tetapi pemuatan data inventory memerlukan waktu terlalu lama. Periksa koneksi atau coba muat ulang halaman.';
-  }, 45000);
+      'Server belum menyelesaikan pembukaan aplikasi. Periksa koneksi dan coba lagi.';
+  }, 30000);
 
   google.script.run
-    .withSuccessHandler(d => {
+    .withSuccessHandler(shell => {
       if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
-      // Ignore an older response if the user has since logged in again.
       if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
 
       try {
-        if (!d || !Array.isArray(d.items) || !Array.isArray(d.stock)) {
-          throw new Error('Data inventory yang diterima tidak lengkap.');
+        if (!shell || !Array.isArray(shell.items) || !Array.isArray(shell.storages)) {
+          throw new Error('Data awal aplikasi tidak lengkap.');
         }
-
-        DATA = d;
-        CURRENT_ROLE = d.role || CURRENT_ROLE;
+        DATA = {
+          ...shell,
+          prices: Array.isArray(shell.prices) ? shell.prices : [],
+          issued: [], received: [], transfers: [], stock: []
+        };
+        CURRENT_ROLE = shell.role || CURRENT_ROLE;
         applyRoleUI();
         render();
-
         $('loginError').textContent = '';
         $('loginOverlay').classList.add('hidden');
+        resetLoginButton();
 
-        const button = document.querySelector('.login-submit');
-        if (button) {
-          button.disabled = false;
-          button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
-        }
+        // Load full inventory data without blocking the login screen.
+        loadFullDataAfterLogin(token);
       } catch (err) {
-        console.error('Inventory render error:', err);
-        $('loginOverlay').classList.remove('hidden');
-        $('loginError').textContent = 'Login berhasil, tetapi tampilan inventory gagal dimuat: ' +
+        console.error('Login shell render error:', err);
+        $('loginError').textContent =
+          'Login diterima, tetapi halaman awal gagal dibuka: ' +
           (err && err.message ? err.message : String(err));
-        const button = document.querySelector('.login-submit');
-        if (button) {
-          button.disabled = false;
-          button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
-        }
+        resetLoginButton();
       }
     })
-    .withFailureHandler(e => {
+    .withFailureHandler(err => {
       if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
       if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
+      const message = err && err.message ? err.message : String(err);
+      $('loginError').textContent = 'Login diterima, tetapi data awal gagal dibuka: ' + message;
+      resetLoginButton();
+    })
+    .getLoginShellData(token);
+}
 
-      const message = e && e.message ? e.message : String(e);
-      AUTH_TOKEN = '';
-      CURRENT_ROLE = '';
-      try {
-        localStorage.removeItem('smartLubricantAuthToken');
-        sessionStorage.removeItem('smartLubricantAuthToken');
-      } catch (err) {}
+function loadFullDataAfterLogin(token) {
+  const loadId = ++FULL_DATA_LOAD_ID;
+  if (FULL_DATA_LOAD_TIMEOUT) clearTimeout(FULL_DATA_LOAD_TIMEOUT);
 
-      $('loginOverlay').classList.remove('hidden');
-      $('loginError').textContent = 'Login diterima, tetapi data inventory gagal diambil: ' + message;
+  FULL_DATA_LOAD_TIMEOUT = setTimeout(() => {
+    if (loadId !== FULL_DATA_LOAD_ID || token !== AUTH_TOKEN) return;
+    console.error('Full inventory data is still loading after 120 seconds.');
+    toast('Dashboard sudah terbuka, tetapi sebagian data masih dimuat. Coba Refresh Data beberapa saat lagi.', true);
+  }, 120000);
 
-      const button = document.querySelector('.login-submit');
-      if (button) {
-        button.disabled = false;
-        button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
+  google.script.run
+    .withSuccessHandler(data => {
+      if (FULL_DATA_LOAD_TIMEOUT) clearTimeout(FULL_DATA_LOAD_TIMEOUT);
+      if (loadId !== FULL_DATA_LOAD_ID || token !== AUTH_TOKEN) return;
+      if (!data || !Array.isArray(data.items) || !Array.isArray(data.stock)) {
+        toast('Dashboard terbuka, tetapi format data inventory tidak lengkap.', true);
+        return;
       }
+      DATA = data;
+      CURRENT_ROLE = data.role || CURRENT_ROLE;
+      applyRoleUI();
+      render();
+    })
+    .withFailureHandler(err => {
+      if (FULL_DATA_LOAD_TIMEOUT) clearTimeout(FULL_DATA_LOAD_TIMEOUT);
+      if (loadId !== FULL_DATA_LOAD_ID || token !== AUTH_TOKEN) return;
+      console.error('Full inventory data load failed:', err);
+      toast('Dashboard terbuka. Data transaksi belum berhasil dimuat: ' +
+        (err && err.message ? err.message : String(err)), true);
     })
     .getInitialData(token);
 }

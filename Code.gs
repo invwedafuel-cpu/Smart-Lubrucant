@@ -394,16 +394,24 @@ function getTransactionRows_(module) {
   const ds = rows_(cfg[1]);
 
   const items = {};
-  rows_('Items').forEach(x => items[x.Item_Number] = x);
+  rows_('Items').forEach(x => items[String(x.Item_Number)] = x);
 
   const stores = {};
-  rows_('Storage').forEach(x => stores[x.Storage_Code] = x);
+  rows_('Storage').forEach(x => stores[String(x.Storage_Code)] = x);
+
+  // Group details once. Avoid scanning the entire detail sheet for every header.
+  const detailsByHeader = {};
+  ds.forEach(d => {
+    const key = String(d.Header_ID);
+    if (!detailsByHeader[key]) detailsByHeader[key] = [];
+    detailsByHeader[key].push(d);
+  });
 
   const out = [];
 
   hs.forEach(h => {
-    ds.filter(d => String(d.Header_ID) === String(h.Header_ID))
-      .forEach(d => {
+    const headerDetails = detailsByHeader[String(h.Header_ID)] || [];
+    headerDetails.forEach(d => {
         const it = items[d.Item_Number] || {};
 
         const st = stores[
@@ -1024,6 +1032,10 @@ function deleteTransaction(module, id, token) {
 function calculateStock_() {
   const TARGET_STORAGES = ['HUBWHW1', 'HUBWHW2'];
   const items = rows_('Items');
+  const itemsByNumber = {};
+  items.forEach(item => {
+    itemsByNumber[String(item.Item_Number)] = item;
+  });
   const balances = {};
 
   function normalizeStorage_(value) {
@@ -1043,9 +1055,7 @@ function calculateStock_() {
     const key = store + '|' + String(itemNumber);
 
     if (!balances[key]) {
-      const item = items.find(
-        x => String(x.Item_Number) === String(itemNumber)
-      ) || {};
+      const item = itemsByNumber[String(itemNumber)] || {};
 
       balances[key] = {
         Storage_Code: store,

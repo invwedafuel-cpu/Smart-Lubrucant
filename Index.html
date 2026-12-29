@@ -2406,6 +2406,75 @@ aside#nav .sidebar-logout{color:#fff!important;background:#ffffff18!important}
         box-shadow: 8px 0 24px rgba(15,23,42,.12) !important;
       }
     }
+
+    /* FIX FINAL: sidebar benar-benar hilang saat tombol menu ditekan.
+       Override aturan lama yang memaksa #nav tetap memiliki lebar 214px. */
+    #appLayout {
+      display: flex !important;
+      min-width: 0 !important;
+    }
+    #appLayout > aside#nav {
+      display: flex !important;
+      flex: 0 0 214px !important;
+      width: 214px !important;
+      min-width: 214px !important;
+      max-width: 214px !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: translateX(0) !important;
+      transition: flex-basis .24s ease, width .24s ease, min-width .24s ease,
+                  max-width .24s ease, padding .24s ease, opacity .18s ease,
+                  transform .24s ease !important;
+    }
+    #appLayout.nav-hidden > aside#nav {
+      display: none !important;
+      flex: 0 0 0 !important;
+      width: 0 !important;
+      min-width: 0 !important;
+      max-width: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      margin: 0 !important;
+      border: 0 !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      transform: translateX(-110%) !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
+    }
+    #appLayout > main,
+    #appLayout.nav-hidden > main {
+      flex: 1 1 0 !important;
+      width: auto !important;
+      min-width: 0 !important;
+    }
+    @media (max-width: 700px) {
+      #appLayout > aside#nav {
+        position: fixed !important;
+        left: 0 !important;
+        top: 62px !important;
+        bottom: 0 !important;
+        z-index: 80 !important;
+        display: flex !important;
+        flex: none !important;
+        width: 214px !important;
+        min-width: 214px !important;
+        max-width: 214px !important;
+        box-shadow: 8px 0 24px rgba(15,23,42,.12) !important;
+      }
+      #appLayout.nav-hidden > aside#nav {
+        display: none !important;
+        transform: translateX(-110%) !important;
+      }
+      #appLayout:not(.nav-hidden) > aside#nav {
+        display: flex !important;
+        transform: translateX(0) !important;
+      }
+      #appLayout > main,
+      #appLayout.nav-hidden > main {
+        width: 100% !important;
+      }
+    }
   </style>
 
 </head>

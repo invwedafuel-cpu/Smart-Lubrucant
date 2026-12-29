@@ -3382,16 +3382,21 @@ function init() {
     issued: [], received: [], transfers: [], stock: []
   };
 
+  // Close the login overlay immediately after credentials have been verified.
+  // Rendering is deliberately performed after this point: a dashboard UI error
+  // must never send a successfully authenticated user back to the login screen.
+  $('loginError').textContent = '';
+  $('loginOverlay').classList.add('hidden');
+  resetLoginButton();
+
   try {
     applyRoleUI();
     render();
   } catch (err) {
-    console.error('Initial empty dashboard render failed:', err);
+    console.error('Dashboard render error after successful login:', err);
+    toast('Login berhasil. Tampilan Dashboard mengalami kendala: ' +
+      (err && err.message ? err.message : String(err)), true);
   }
-
-  $('loginError').textContent = '';
-  $('loginOverlay').classList.add('hidden');
-  resetLoginButton();
 
   // Load inventory data after the login overlay is gone.
   loadFullDataAfterLogin(token);

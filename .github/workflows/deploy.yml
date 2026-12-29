@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - ui/modern-dashboard-logout
   workflow_dispatch:
 
 jobs:

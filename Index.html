@@ -335,9 +335,26 @@
     }
 
     .login-error {
-      color: #b91c1c;
-      font-size: 12px;
-      min-height: 18px;
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      position: relative !important;
+      z-index: 20 !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      color: #b42318 !important;
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+      font-weight: 700 !important;
+      min-height: 0 !important;
+      overflow-wrap: anywhere !important;
+    }
+    #loginError:not(:empty) {
+      margin: 10px 0 !important;
+      padding: 10px 12px !important;
+      border: 1px solid #f2b8b5 !important;
+      border-radius: 8px !important;
+      background: #fff1f0 !important;
     }
 
     @media(max-width:760px) {
@@ -3279,7 +3296,11 @@ function doLogin() {
     alert(diagnostic);
   }, 30000);
 
-  google.script.run
+  try {
+    if (!window.google || !google.script || !google.script.run) {
+      throw new Error('Layanan Google Apps Script tidak tersedia. Buka URL Web App resmi dan muat ulang halaman.');
+    }
+    google.script.run
     .withSuccessHandler(r => {
       if (requestId !== LOGIN_REQUEST_ID) return;
       if (LOGIN_REQUEST_TIMEOUT) clearTimeout(LOGIN_REQUEST_TIMEOUT);
@@ -3317,6 +3338,18 @@ function doLogin() {
       alert(diagnostic);
     })
     .loginUser(u, p);
+  } catch (err) {
+    if (LOGIN_REQUEST_TIMEOUT) clearTimeout(LOGIN_REQUEST_TIMEOUT);
+    ++LOGIN_REQUEST_ID;
+    if (button) {
+      button.disabled = false;
+      button.innerHTML = button.dataset.originalHtml || 'LOGIN →';
+    }
+    const diagnostic = 'LOGIN ERROR: ' + (err && err.message ? err.message : String(err));
+    errorBox.textContent = diagnostic;
+    errorBox.style.cssText = 'display:block;visibility:visible;min-height:0;margin:10px 0;padding:10px 12px;border:1px solid #f2b8b5;border-radius:8px;background:#fff1f0;color:#b42318;font-size:13px;line-height:1.5;font-weight:700;';
+    alert(diagnostic);
+  }
 }
 
 function doLogout() {

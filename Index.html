@@ -2589,6 +2589,10 @@ aside#nav .sidebar-logout{color:#fff!important;background:#ffffff18!important}
     }
   </style>
 
+  <style id="approval-record-action-layout">
+    .approval-record-actions { margin: 10px 0 16px; }
+    .approval-record-actions .btn { min-width: 82px; }
+  </style>
 </head>
 
 <body>
@@ -3348,7 +3352,9 @@ function renderTable(target) {
     esc(c[1]) + '" onclick="toggleColumnFilter(\'' + target + '\',\'' + c[0] +
     '\')">⏷</button></th>'
   ).join('');
-  if (st.module) html += '<th>Status</th><th>Action</th>';
+  const isTransactionModule = ['Issued','Received','Transfer'].includes(st.module);
+  if (isTransactionModule) html += '<th>Status</th>';
+  else if (st.module) html += '<th>Status</th><th>Action</th>';
   html += '</tr><tr class="filterrow">';
   html += cols.map(c =>
     '<th class="filtercell ' + (st.filterOpen[c[0]] ? 'open' : '') +
@@ -3356,7 +3362,8 @@ function renderTable(target) {
     '..." value="' + esc(st.filters[c[0]] || '') +
     '" oninput="setColumnFilter(\'' + target + '\',\'' + c[0] + '\',this.value)"></th>'
   ).join('');
-  if (st.module) html += '<th></th><th></th>';
+  if (isTransactionModule) html += '<th></th>';
+  else if (st.module) html += '<th></th><th></th>';
   html += '</tr></thead><tbody>';
   pageRows.forEach(r => {
     html += '<tr>';
@@ -3368,12 +3375,7 @@ function renderTable(target) {
       html += '<td' + (currencyField ? ' class="currency-cell"' : '') + '>' + esc(displayValue) + '</td>';
     });
     if (['Issued','Received','Transfer'].includes(st.module)) {
-      html += '<td><span class="status-pill status-' + esc(String(r.Status || 'pending').toLowerCase()) + '">' + esc(r.Status || 'PENDING') + '</span></td><td class="actions">';
-      if (r.Status !== 'APPROVED' || String(CURRENT_ROLE).toLowerCase() === 'admin') {
-        html += '<button class="btn gray mini" onclick="editTx(\'' + st.module + '\',\'' + r.Header_ID + '\')">Edit</button>' +
-          '<button class="btn red mini" onclick="removeTx(\'' + st.module + '\',\'' + r.Header_ID + '\')">Delete</button>';
-      }
-      html += '</td>';
+      html += '<td><span class="status-pill status-' + esc(String(r.Status || 'pending').toLowerCase()) + '">' + esc(r.Status || 'PENDING') + '</span></td>';
     } else if (st.module === 'Item') {
       html += '<td></td><td class="actions"><button class="btn gray mini" onclick="editItem(\'' +
         esc(r.Item_Number) + '\')">Edit</button><button class="btn red mini" onclick="removeItem(\'' +
@@ -4199,15 +4201,28 @@ function submitTx() {
 
 function searchApproval(module){const ref=$('approvalRef'+module).value.trim();if(!ref){toast('Nomor transaksi wajib diisi.',true);return;}$('approvalResult'+module).innerHTML='<p class="muted">Mencari transaksi...</p>';server('findTransactionForApproval',[module,ref],r=>renderApprovalResult(module,r));}
 function renderApprovalResult(module,result){
- const target=$('approvalResult'+module),h=result.header||{},status=String(result.status||'PENDING').toUpperCase();
+ const target=$('approvalResult'+module),h=result.header||{},status=String(result.status||'PENDING').toUpperCase(),transactionId=h.Header_ID||'';
  const fields={Issued:[['Tanggal',h.Actual_Date],['MSR Number',h.MSR_Number],['Hub Storage',h.Hub_Storage],['Week',h.Week]],Received:[['Tanggal',h.Actual_Date],['SJ Number',h.SJ_Number],['SOR Number',h.SOR_Number],['PO Number',h.PO_Number],['Storage To',h.Storage_To],['Vendor',h.Vendor]],Transfer:[['Tanggal',h.Actual_Date],['DD Number',h.DD_Number],['Unit',h.Unit],['Operator',h.Operator],['Storage From',h.Storage_From],['Storage To',h.Storage_To]]}[module];
- let out='<div><p><b>Status: '+esc(status)+'</b></p><div class="gridform">';fields.forEach(p=>out+='<div><small>'+esc(p[0])+'</small><div><b>'+esc(p[1]||'-')+'</b></div></div>');
+ let out='<div><p><b>Status: '+esc(status)+'</b></p><div class="head-actions approval-record-actions"><button class="btn gray" type="button" data-approval-edit="'+esc(transactionId)+'" data-approval-module="'+esc(module)+'">Edit</button><button class="btn red" type="button" data-approval-delete="'+esc(transactionId)+'" data-approval-module="'+esc(module)+'">Delete</button></div><div class="gridform">';fields.forEach(p=>out+='<div><small>'+esc(p[0])+'</small><div><b>'+esc(p[1]||'-')+'</b></div></div>');
  out+='</div><h4>Daftar Item ('+result.items.length+')</h4><div class="tablewrap"><table><thead><tr><th>Item Number</th><th>Description</th><th>Type</th><th>Brand</th><th>Qty</th><th>UoM</th><th>Remarks</th></tr></thead><tbody>';
  result.items.forEach(x=>out+='<tr><td>'+esc(x.Item_Number)+'</td><td>'+esc(x.Item_Description)+'</td><td>'+esc(x.Type)+'</td><td>'+esc(x.Brand)+'</td><td>'+esc(x.Qty)+'</td><td>'+esc(x.UoM)+'</td><td>'+esc(x.Remarks)+'</td></tr>');
  out+='</tbody></table></div>';
  if(status==='PENDING')out+='<div class="head-actions"><button class="btn green" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="APPROVED">Approve Semua Item</button><button class="btn gray" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="REJECTED">Reject Semua Item</button></div>';else out+='<p class="muted">Transaksi sudah diproses.</p><div class="head-actions"><button class="btn" type="button" onclick="doneApproval(\''+esc(module)+'\')">Done</button></div>';
- target.innerHTML=out+'</div>';target.querySelectorAll('[data-decision]').forEach(x=>x.addEventListener('click',()=>reviewSearchedTransaction(x.dataset.mod,x.dataset.ref,x.dataset.decision)));
+ target.innerHTML=out+'</div>';
+ target.querySelectorAll('[data-decision]').forEach(x=>x.addEventListener('click',()=>reviewSearchedTransaction(x.dataset.mod,x.dataset.ref,x.dataset.decision)));
+ target.querySelectorAll('[data-approval-edit]').forEach(x=>x.addEventListener('click',()=>editTx(x.dataset.approvalModule,x.dataset.approvalEdit)));
+ target.querySelectorAll('[data-approval-delete]').forEach(x=>x.addEventListener('click',()=>deleteApprovalTransaction(x.dataset.approvalModule,x.dataset.approvalDelete)));
 }
+function deleteApprovalTransaction(module,id){
+ if(!id){toast('ID transaksi tidak ditemukan.',true);return;}
+ if(!confirm('Hapus transaksi ini? Data yang dihapus tidak dapat dikembalikan.'))return;
+ server('deleteTransaction',[module,id],r=>{
+  toast(r.message||'Transaksi dihapus.');
+  doneApproval(module);
+  refresh();
+ });
+}
+
 function doneApproval(module){
  const result=$('approvalResult'+module);
  const input=$('approvalRef'+module);

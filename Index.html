@@ -1450,6 +1450,36 @@ main{padding:20px 22px 26px!important;overflow-y:auto!important;overflow-x:hidde
  .tablewrap{max-height:58vh!important}
 }
 
+
+/* Table horizontal scroll only; vertical navigation uses pagination */
+.tablewrap{
+  max-height:none!important;
+  height:auto!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scrollbar-gutter:stable;
+}
+.tablewrap table{min-width:100%!important;width:max-content!important}
+.tablewrap::-webkit-scrollbar:vertical{display:none!important;width:0!important}
+.table-pagination{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;flex-wrap:wrap!important;padding:10px 12px!important;
+  border:1px solid #dfe7ee!important;border-top:0!important;border-radius:0 0 10px 10px!important;
+  background:#fff!important;color:#728195!important;font-size:11px!important;
+}
+.page-controls{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+.page-controls button,.page-controls select{
+  min-height:30px!important;padding:5px 10px!important;border:1px solid #dce4ec!important;
+  border-radius:7px!important;background:#fff!important;color:#40536a!important;font-size:10px!important;
+}
+.page-controls button:disabled{opacity:.4!important;cursor:not-allowed!important}
+.page-controls label{display:flex!important;align-items:center!important;gap:6px!important;margin-left:8px!important}
+.page-indicator{min-width:54px!important;text-align:center!important;color:#304b68!important;font-weight:700!important}
+@media(max-width:650px){
+ .table-pagination{align-items:flex-start!important}
+ .page-controls{width:100%!important}
+ .page-controls label{margin-left:auto!important}
+}
 </style>
 </head>
 
@@ -2113,64 +2143,41 @@ function formatCurrencyDisplay(value) {
 
 function renderTable(target) {
   const st = TABLE_STATE[target];
-
   if (!st) return;
-
-  const cols = st.cols;
-  const rows = st.rows;
-
+  const cols = st.cols, rows = st.rows;
+  if (st.pageSize == null) st.pageSize = 10;
+  if (st.page == null) st.page = 1;
   const filtered = rows.filter(r => cols.every(c => {
-    const q = String(st.filters[c[0]] || '')
-      .toLowerCase().trim();
-
-    return !q ||
-      String(r[c[0]] == null ? '' : r[c[0]])
-        .toLowerCase().includes(q);
+    const q = String(st.filters[c[0]] || '').toLowerCase().trim();
+    return !q || String(r[c[0]] == null ? '' : r[c[0]]).toLowerCase().includes(q);
   }));
-
   if (!rows.length) {
     $(target).innerHTML = '<p class="muted">Belum ada data.</p>';
     return;
   }
-
+  const pageSize = Math.max(1, Number(st.pageSize) || 10);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  st.page = Math.min(Math.max(1, Number(st.page) || 1), pageCount);
+  const fromIndex = (st.page - 1) * pageSize;
+  const pageRows = filtered.slice(fromIndex, fromIndex + pageSize);
   let html = '<div class="tablewrap"><table><thead><tr>';
-
   html += cols.map(c =>
-    '<th>' + esc(c[1]) +
-    ' <button class="filter-toggle" title="Filter ' +
-    esc(c[1]) +
-    '" onclick="toggleColumnFilter(\'' +
-    target + '\',\'' + c[0] +
+    '<th>' + esc(c[1]) + ' <button class="filter-toggle" title="Filter ' +
+    esc(c[1]) + '" onclick="toggleColumnFilter(\'' + target + '\',\'' + c[0] +
     '\')">⏷</button></th>'
   ).join('');
-
-  if (st.module) {
-    html += '<th>Status</th><th>Action</th>';
-  }
-
+  if (st.module) html += '<th>Status</th><th>Action</th>';
   html += '</tr><tr class="filterrow">';
-
   html += cols.map(c =>
-    '<th class="filtercell ' +
-    (st.filterOpen[c[0]] ? 'open' : '') +
-    '"><input class="colfilter" placeholder="Cari ' +
-    esc(c[1]) +
-    '..." value="' +
-    esc(st.filters[c[0]] || '') +
-    '" oninput="setColumnFilter(\'' +
-    target + '\',\'' + c[0] +
-    '\',this.value)"></th>'
+    '<th class="filtercell ' + (st.filterOpen[c[0]] ? 'open' : '') +
+    '"><input class="colfilter" placeholder="Cari ' + esc(c[1]) +
+    '..." value="' + esc(st.filters[c[0]] || '') +
+    '" oninput="setColumnFilter(\'' + target + '\',\'' + c[0] + '\',this.value)"></th>'
   ).join('');
-
-  if (st.module) {
-    html += '<th></th><th></th>';
-  }
-
+  if (st.module) html += '<th></th><th></th>';
   html += '</tr></thead><tbody>';
-
-  filtered.forEach(r => {
+  pageRows.forEach(r => {
     html += '<tr>';
-
     cols.forEach(c => {
       const columnName = String(c[0] || '') + ' ' + String(c[1] || '');
       const currencyField = /price|amount|cost|value|harga|nilai/i.test(columnName);
@@ -2178,62 +2185,48 @@ function renderTable(target) {
       const displayValue = currencyField ? formatCurrencyDisplay(rawValue) : (rawValue == null ? '' : rawValue);
       html += '<td' + (currencyField ? ' class="currency-cell"' : '') + '>' + esc(displayValue) + '</td>';
     });
-
-    if (
-      st.module === 'Issued' ||
-      st.module === 'Received' ||
-      st.module === 'Transfer'
-    ) {
+    if (['Issued','Received','Transfer'].includes(st.module)) {
       html += '<td>' + esc(r.Status) + '</td><td class="actions">';
-
-      if (
-        r.Status !== 'APPROVED' ||
-        String(CURRENT_ROLE).toLowerCase() === 'admin'
-      ) {
-        html +=
-          '<button class="btn gray mini" onclick="editTx(\'' +
-          st.module + '\',\'' + r.Header_ID +
-          '\')">Edit</button>' +
-
-          '<button class="btn red mini" onclick="removeTx(\'' +
-          st.module + '\',\'' + r.Header_ID +
-          '\')">Delete</button>';
+      if (r.Status !== 'APPROVED' || String(CURRENT_ROLE).toLowerCase() === 'admin') {
+        html += '<button class="btn gray mini" onclick="editTx(\'' + st.module + '\',\'' + r.Header_ID + '\')">Edit</button>' +
+          '<button class="btn red mini" onclick="removeTx(\'' + st.module + '\',\'' + r.Header_ID + '\')">Delete</button>';
       }
-
       html += '</td>';
-
     } else if (st.module === 'Item') {
-      html +=
-        '<td></td><td class="actions">' +
-        '<button class="btn gray mini" onclick="editItem(\'' +
-        esc(r.Item_Number) + '\')">Edit</button>' +
-        '<button class="btn red mini" onclick="removeItem(\'' +
-        esc(r.Item_Number) + '\')">Delete</button>' +
-        '</td>';
-
+      html += '<td></td><td class="actions"><button class="btn gray mini" onclick="editItem(\'' +
+        esc(r.Item_Number) + '\')">Edit</button><button class="btn red mini" onclick="removeItem(\'' +
+        esc(r.Item_Number) + '\')">Delete</button></td>';
     } else if (st.module === 'Price') {
-      html +=
-        '<td></td><td class="actions">' +
-        '<button class="btn gray mini" onclick="editPrice(\'' +
-        esc(r.Price_ID) + '\')">Edit</button>' +
-        '<button class="btn red mini" onclick="removePrice(\'' +
-        esc(r.Price_ID) + '\')">Delete</button>' +
-        '</td>';
+      html += '<td></td><td class="actions"><button class="btn gray mini" onclick="editPrice(\'' +
+        esc(r.Price_ID) + '\')">Edit</button><button class="btn red mini" onclick="removePrice(\'' +
+        esc(r.Price_ID) + '\')">Delete</button></td>';
     }
-
     html += '</tr>';
   });
-
   html += '</tbody></table></div>';
-
-  html +=
-    '<div class="muted" style="font-size:10px;margin:4px 2px">' +
-    'Menampilkan ' + filtered.length +
-    ' dari ' + rows.length + ' baris.</div>';
-
+  const from = filtered.length ? fromIndex + 1 : 0;
+  const to = Math.min(fromIndex + pageSize, filtered.length);
+  html += '<div class="table-pagination"><span>Menampilkan ' + from + ' - ' + to +
+    ' dari ' + filtered.length.toLocaleString('id-ID') + ' data</span><div class="page-controls">' +
+    '<button ' + (st.page <= 1 ? 'disabled' : '') + ' onclick="changeTablePage(\'' + target + '\',' + (st.page - 1) + ')">‹ Kembali</button>' +
+    '<span class="page-indicator">' + st.page + ' / ' + pageCount + '</span>' +
+    '<button ' + (st.page >= pageCount ? 'disabled' : '') + ' onclick="changeTablePage(\'' + target + '\',' + (st.page + 1) + ')">Selanjutnya ›</button>' +
+    '<label>Tampilkan: <select onchange="setTablePageSize(\'' + target + '\',this.value)">' +
+    [10,25,50,100].map(n => '<option value="' + n + '"' + (pageSize === n ? ' selected' : '') + '>' + n + ' baris</option>').join('') +
+    '</select></label></div></div>';
   $(target).innerHTML = html;
 }
-
+function changeTablePage(target, page) {
+  const st = TABLE_STATE[target]; if (!st) return;
+  st.page = Math.max(1, Number(page) || 1);
+  renderTable(target);
+}
+function setTablePageSize(target, size) {
+  const st = TABLE_STATE[target]; if (!st) return;
+  st.pageSize = Math.max(1, Number(size) || 10);
+  st.page = 1;
+  renderTable(target);
+}
 function toggleColumnFilter(target, key) {
   const st = TABLE_STATE[target];
 

@@ -747,6 +747,43 @@ main h3 {font-size:16px!important}
 }
 
   
+/* ===== Sidebar collapsed grey canvas / colored menu on demand ===== */
+html,body{background:#eef0f2!important}
+body{background:#eef0f2!important}
+#appLayout{background:#eef0f2!important}
+#appLayout main{background:#eef0f2!important}
+#appLayout #nav{
+ background:linear-gradient(180deg,#123765 0%,#0b274b 100%)!important;
+ color:#f4f7fb!important;
+ border-right:1px solid #d2d6da!important;
+ box-shadow:5px 0 18px rgba(20,35,50,.10)!important;
+}
+#appLayout.nav-hidden #nav{
+ width:0!important;min-width:0!important;max-width:0!important;
+ padding-left:0!important;padding-right:0!important;
+ border:0!important;opacity:0!important;visibility:hidden!important;
+ pointer-events:none!important;overflow:hidden!important;
+}
+#appLayout:not(.nav-hidden) #nav{
+ width:220px!important;min-width:220px!important;max-width:220px!important;
+ padding:16px 10px!important;opacity:1!important;visibility:visible!important;
+ pointer-events:auto!important;
+}
+#appLayout #nav .sidebar-brand,
+#appLayout #nav .sidebar-section-label{color:#e7eef8!important}
+#appLayout #nav button,
+#appLayout #nav .nav-link{color:#e5edf7!important}
+#appLayout #nav button:hover,
+#appLayout #nav .nav-link:hover{background:#234f7e!important;color:#fff!important}
+#appLayout #nav button.active{background:#167bd1!important;color:#fff!important}
+#appLayout #nav .nav-submenu{background:#0d2e54!important}
+.sidebar-toggle{background:#eef0f2!important;color:#304252!important;border:1px solid #c8cdd2!important}
+.sidebar-toggle:hover{background:#dfe3e7!important}
+@media(max-width:520px){
+ #appLayout.nav-hidden #nav{width:220px!important;min-width:220px!important;max-width:220px!important;padding:16px 10px!important;opacity:1!important;visibility:visible!important;transform:translateX(-105%)!important;pointer-events:none!important}
+ #appLayout:not(.nav-hidden) #nav{transform:translateX(0)!important}
+}
+
 /* ===== Ice-blue / soft-cyan theme inspired by supplied reference ===== */
 :root{
  --navy:#e8f5fb;

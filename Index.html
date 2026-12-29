@@ -3360,56 +3360,41 @@ function resetLoginButton() {
 // Open the application as soon as authentication is confirmed.
 // The heavier transaction and stock data is loaded after the login overlay closes.
 function init() {
-  const loadId = ++INITIAL_LOAD_ID;
+  // Do not make the login screen wait for Spreadsheet reads.
+  // loginUser has already verified the credentials and issued a valid token.
   const token = AUTH_TOKEN;
+  if (!token) {
+    resetLoginButton();
+    $('loginError').textContent = 'Sesi login tidak ditemukan. Silakan coba kembali.';
+    return;
+  }
 
   if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
-  INITIAL_LOAD_TIMEOUT = setTimeout(() => {
-    if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
-    resetLoginButton();
-    $('loginError').textContent =
-      'Server belum menyelesaikan pembukaan aplikasi. Periksa koneksi dan coba lagi.';
-  }, 30000);
+  ++INITIAL_LOAD_ID;
 
-  google.script.run
-    .withSuccessHandler(shell => {
-      if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
-      if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
+  // Open the application immediately with safe empty collections.
+  // The complete inventory is fetched asynchronously below.
+  DATA = {
+    user: $('loginUser').value.trim(),
+    role: CURRENT_ROLE || 'User',
+    isAdmin: String(CURRENT_ROLE).toLowerCase() === 'admin',
+    items: [], prices: [], storages: [],
+    issued: [], received: [], transfers: [], stock: []
+  };
 
-      try {
-        if (!shell || !Array.isArray(shell.items) || !Array.isArray(shell.storages)) {
-          throw new Error('Data awal aplikasi tidak lengkap.');
-        }
-        DATA = {
-          ...shell,
-          prices: Array.isArray(shell.prices) ? shell.prices : [],
-          issued: [], received: [], transfers: [], stock: []
-        };
-        CURRENT_ROLE = shell.role || CURRENT_ROLE;
-        applyRoleUI();
-        render();
-        $('loginError').textContent = '';
-        $('loginOverlay').classList.add('hidden');
-        resetLoginButton();
+  try {
+    applyRoleUI();
+    render();
+  } catch (err) {
+    console.error('Initial empty dashboard render failed:', err);
+  }
 
-        // Load full inventory data without blocking the login screen.
-        loadFullDataAfterLogin(token);
-      } catch (err) {
-        console.error('Login shell render error:', err);
-        $('loginError').textContent =
-          'Login diterima, tetapi halaman awal gagal dibuka: ' +
-          (err && err.message ? err.message : String(err));
-        resetLoginButton();
-      }
-    })
-    .withFailureHandler(err => {
-      if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
-      if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
-      const message = err && err.message ? err.message : String(err);
-      $('loginError').textContent = 'Login diterima, tetapi data awal gagal dibuka: ' + message;
-      resetLoginButton();
-    })
-    .getLoginShellData(token);
+  $('loginError').textContent = '';
+  $('loginOverlay').classList.add('hidden');
+  resetLoginButton();
+
+  // Load inventory data after the login overlay is gone.
+  loadFullDataAfterLogin(token);
 }
 
 function loadFullDataAfterLogin(token) {

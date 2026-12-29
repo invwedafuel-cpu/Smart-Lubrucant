@@ -3322,13 +3322,27 @@ function changeMyPasswordUI() {
 }
 
 let INITIAL_LOAD_ID = 0;
+let INITIAL_LOAD_TIMEOUT = null;
 
 function init() {
   const loadId = ++INITIAL_LOAD_ID;
   const token = AUTH_TOKEN;
 
+  if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
+  INITIAL_LOAD_TIMEOUT = setTimeout(() => {
+    if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
+    const button = document.querySelector('.login-submit');
+    if (button) {
+      button.disabled = false;
+      button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
+    }
+    $('loginError').textContent =
+      'Login berhasil, tetapi pemuatan data inventory memerlukan waktu terlalu lama. Periksa koneksi atau coba muat ulang halaman.';
+  }, 45000);
+
   google.script.run
     .withSuccessHandler(d => {
+      if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
       // Ignore an older response if the user has since logged in again.
       if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
 
@@ -3363,6 +3377,7 @@ function init() {
       }
     })
     .withFailureHandler(e => {
+      if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
       if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
 
       const message = e && e.message ? e.message : String(e);

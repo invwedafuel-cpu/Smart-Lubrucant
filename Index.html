@@ -1370,6 +1370,86 @@ input,select,textarea{border-radius:9px!important;border-color:#d5e0ed!important
  #Dashboard .dash-grid{grid-template-columns:1fr!important}
 }
 
+
+/* ===== UI POLISH PASS: consistent spacing, transaction pages and tables ===== */
+main{padding:20px 22px 26px!important;overflow-y:auto!important;overflow-x:hidden!important}
+.page{width:100%!important;max-width:100%!important;min-width:0!important}
+.page>.head:not(.dash-welcome){
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:wrap!important;gap:12px!important;margin:0 0 16px!important;padding:2px 2px 10px!important;
+ border-bottom:1px solid #dce8f2!important;
+}
+.page>.head:not(.dash-welcome) h2{font-size:24px!important;line-height:1.25!important;color:#17365d!important;font-weight:850!important}
+.head-actions{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important}
+.head-actions .btn{min-height:38px!important;padding:9px 14px!important;font-size:12px!important;white-space:nowrap!important;box-shadow:0 3px 8px #17365d12!important}
+.approval-panel{
+ margin:0 0 16px!important;padding:17px 18px!important;min-height:0!important;
+ border-radius:14px!important;background:linear-gradient(145deg,#fff,#f5faff)!important;
+}
+.approval-panel h3{margin:0 0 12px!important;font-size:15px!important;line-height:1.35!important;color:#173e66!important}
+.approval-panel>.head-actions{display:flex!important;align-items:center!important;gap:9px!important}
+.approval-panel>.head-actions input{
+ width:min(440px,100%)!important;min-width:220px!important;min-height:40px!important;
+ padding:10px 13px!important;font-size:12px!important;border-radius:9px!important;
+}
+.approval-panel>.head-actions .btn{min-height:40px!important;padding:10px 16px!important}
+#tblIssued,#tblReceived,#tblTransfer,#tblStock,#tblItems,#tblPOPrice,#tblStorage{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+}
+.tablewrap{
+ width:100%!important;max-width:100%!important;max-height:calc(100vh - 330px)!important;
+ overflow:auto!important;border-radius:12px!important;border:1px solid #d7e5f0!important;
+ box-shadow:0 5px 18px #17365d0c!important;overscroll-behavior:contain!important;
+}
+.tablewrap table{
+ width:max-content!important;min-width:100%!important;border-collapse:separate!important;
+ border-spacing:0!important;white-space:nowrap!important;
+}
+.tablewrap th{
+ padding:11px 12px!important;font-size:10.5px!important;line-height:1.25!important;
+ letter-spacing:.15px!important;vertical-align:middle!important;white-space:nowrap!important;
+ background:#eaf3fa!important;color:#294f70!important;
+}
+.tablewrap td{
+ padding:10px 12px!important;font-size:11px!important;line-height:1.35!important;
+ vertical-align:middle!important;white-space:nowrap!important;
+}
+.tablewrap .filterrow th{padding:7px 8px!important;background:#f5f9fd!important}
+.tablewrap .colfilter{
+ width:100%!important;min-width:76px!important;max-width:160px!important;
+ min-height:31px!important;padding:6px 8px!important;font-size:10px!important;
+}
+.tablewrap .filter-toggle{
+ border:0!important;background:transparent!important;color:#64829b!important;
+ padding:2px 4px!important;border-radius:5px!important;cursor:pointer!important;
+}
+.tablewrap .filter-toggle:hover{background:#d8eaf6!important;color:#145b91!important}
+.tablewrap::-webkit-scrollbar{width:9px!important;height:9px!important}
+.tablewrap::-webkit-scrollbar-thumb{background:#8ab9cb!important;border-radius:10px!important;border:2px solid #f4f9fc!important}
+.tablewrap::-webkit-scrollbar-track{background:#edf5f9!important;border-radius:10px!important}
+.cards.dash-metrics{margin:0 0 15px!important;align-items:stretch!important}
+#Dashboard .dash-grid{margin-top:14px!important;align-items:stretch!important}
+#Dashboard .dash-panel{min-width:0!important;overflow:hidden!important}
+#Dashboard .dash-wide{min-height:260px!important}
+#Dashboard .chart-area{min-height:180px!important}
+#Dashboard .dash-panel:not(.dash-wide){min-height:190px!important}
+#Dashboard .storage-tile{min-width:0!important}
+@media(max-width:900px){
+ main{padding:16px 14px 22px!important}
+ .page>.head:not(.dash-welcome){align-items:flex-start!important}
+ .head-actions{width:100%!important}
+ .tablewrap{max-height:60vh!important}
+}
+@media(max-width:600px){
+ main{padding:13px 10px 18px!important}
+ .page>.head:not(.dash-welcome) h2{font-size:21px!important}
+ .head-actions{gap:7px!important}
+ .head-actions .btn{flex:1 1 auto!important}
+ .approval-panel>.head-actions{align-items:stretch!important}
+ .approval-panel>.head-actions input{width:100%!important;min-width:0!important}
+ .tablewrap{max-height:58vh!important}
+}
+
 </style>
 </head>
 

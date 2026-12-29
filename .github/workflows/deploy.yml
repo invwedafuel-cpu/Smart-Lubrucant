@@ -36,5 +36,25 @@ jobs:
       - name: Push source to Google Apps Script
         run: clasp push --force
 
-      - name: Create a new Web App deployment
-        run: clasp deploy --description "Smart Lubricant Inventory new URL $GITHUB_SHA"
+      - name: Update the existing Web App deployment
+        env:
+          APP_DEPLOYMENT_ID: AKfycbzAzi-NZBHS_dL6QPu8FQeC3p_ZYrKB5owZAazs3SIAPxwwGAtFiSLDRwyhRItDOy79
+        run: |
+          set +e
+          clasp deploy -i "$APP_DEPLOYMENT_ID" -d "Smart Lubricant Inventory update $GITHUB_SHA"
+          RESULT=$?
+          set -e
+          if [ "$RESULT" -eq 0 ]; then
+            echo "Existing Web App deployment updated. The URL stays the same."
+          else
+            echo "Known deployment ID could not be updated. Checking available deployments..."
+            DEPLOYMENT_LIST="$(clasp deployments)"
+            printf '%s\\n' "$DEPLOYMENT_LIST"
+            DEPLOYMENT_ID="$(printf '%s\\n' "$DEPLOYMENT_LIST" | awk '/^-[[:space:]]+[A-Za-z0-9_-]+[[:space:]]+@/ {print $2; exit}')"
+            if [ -z "$DEPLOYMENT_ID" ]; then
+              echo "No existing deployment ID found; cannot safely create another deployment."
+              exit 1
+            fi
+            clasp deploy -i "$DEPLOYMENT_ID" -d "Smart Lubricant Inventory update $GITHUB_SHA"
+            echo "Existing deployment updated: $DEPLOYMENT_ID"
+          fi

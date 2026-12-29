@@ -1741,6 +1741,50 @@ main::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
 @media(max-width:1050px){#Dashboard .cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}#Dashboard .dash-grid{grid-template-columns:1fr!important}#Dashboard .dash-panel.dash-wide{grid-column:1!important}}
 @media(max-width:650px){.top{padding:0 10px!important}.top .brand-title{font-size:12px!important;letter-spacing:.4px!important}.top .top-tools .top-search{display:none!important}aside#nav{width:190px!important;min-width:190px!important;flex-basis:190px!important;padding:12px 8px!important}.nav-submenu{left:calc(100% + 6px)!important;width:176px!important}main{padding:15px 10px!important}#Dashboard .cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}#Dashboard .metric-card{padding:12px!important}#Dashboard .metric-card strong{font-size:20px!important}.table-pagination{align-items:flex-start!important}.page-controls{width:100%!important}.page-controls label{margin-left:auto!important}}
 
+
+/* ===== FINAL DASHBOARD LAYOUT: align charts like the supplied reference ===== */
+@media(min-width:1051px){
+  #Dashboard .dash-grid{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.12fr) minmax(0,1.12fr) minmax(280px,.9fr)!important;
+    gap:14px!important;
+    align-items:stretch!important;
+  }
+  #Dashboard .dash-grid>.dash-wide{
+    grid-column:1 / span 2!important;
+    min-height:260px!important;
+  }
+  #Dashboard .dash-grid>.dash-panel:not(.dash-wide){
+    min-height:205px!important;
+  }
+  #Dashboard .dash-grid>.dash-panel:nth-child(2){grid-column:3!important;grid-row:1!important}
+  #Dashboard .dash-grid>.dash-panel:nth-child(3){grid-column:3!important;grid-row:2!important}
+  #Dashboard .dash-grid>.dash-panel:nth-child(4){grid-column:1!important}
+  #Dashboard .dash-grid>.dash-panel:nth-child(5){grid-column:2!important}
+  #Dashboard .dash-grid>.dash-panel:nth-child(6){grid-column:3!important}
+}
+#Dashboard .dashboard-toolbar{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  min-height:54px!important;padding:9px 12px!important;margin-bottom:13px!important;
+  background:#fff!important;border:1px solid #e1e7ef!important;border-radius:10px!important;
+}
+#Dashboard .dash-panel{border-radius:12px!important}
+#Dashboard .monthly-line-chart{width:100%!important;height:225px!important;display:block!important}
+#Dashboard .chart-area{min-width:0!important;overflow:hidden!important}
+@media(max-width:1050px){
+  #Dashboard .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #Dashboard .dash-grid>.dash-wide{grid-column:1/-1!important}
+  #Dashboard .dash-grid>.dash-panel{grid-column:auto!important;grid-row:auto!important}
+}
+@media(max-width:650px){
+  #Dashboard .dash-grid{grid-template-columns:1fr!important}
+  #Dashboard .dash-grid>.dash-wide{grid-column:1!important}
+}
+/* Keep table horizontal scrolling; never show an inner vertical scrollbar. */
+.tablewrap{overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;height:auto!important}
+.tablewrap::-webkit-scrollbar:vertical{display:none!important;width:0!important}
+.tablewrap::-webkit-scrollbar:horizontal{height:10px!important}
+
 </style>
 </head>
 

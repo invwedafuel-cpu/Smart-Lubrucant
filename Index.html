@@ -3249,6 +3249,7 @@ function doLogin() {
   const button = document.querySelector('.login-submit');
 
   errorBox.textContent = '';
+  errorBox.style.cssText = 'display:block;min-height:0;margin:10px 0;padding:0;border-radius:8px;font-size:13px;line-height:1.5;font-weight:600;';
   if (!u || !p) {
     errorBox.textContent = 'Masukkan User Name dan Password.';
     return;
@@ -3272,8 +3273,9 @@ function doLogin() {
       button.disabled = false;
       button.innerHTML = button.dataset.originalHtml || 'LOGIN →';
     }
+    errorBox.style.cssText = 'display:block;min-height:0;margin:10px 0;padding:10px 12px;border:1px solid #f2b8b5;border-radius:8px;background:#fff1f0;color:#b42318;font-size:13px;line-height:1.5;font-weight:600;';
     errorBox.textContent =
-      'Server belum merespons proses login. Silakan coba lagi. Jika berulang, periksa deployment dan akses Spreadsheet.';
+      'LOGIN TIMEOUT: server tidak memberi jawaban dalam 30 detik. Periksa akses Apps Script ke Spreadsheet dan riwayat Executions.';
   }, 30000);
 
   google.script.run
@@ -3285,7 +3287,8 @@ function doLogin() {
           button.disabled = false;
           button.innerHTML = button.dataset.originalHtml || 'LOGIN →';
         }
-        errorBox.textContent = 'Server tidak mengembalikan sesi login yang valid. Silakan coba kembali.';
+        errorBox.style.cssText = 'display:block;min-height:0;margin:10px 0;padding:10px 12px;border:1px solid #f2b8b5;border-radius:8px;background:#fff1f0;color:#b42318;font-size:13px;line-height:1.5;font-weight:600;';
+        errorBox.textContent = 'SERVER LOGIN ERROR: respons sesi tidak valid. Muat ulang halaman dan coba lagi.';
         return;
       }
 
@@ -3307,7 +3310,8 @@ function doLogin() {
         button.disabled = false;
         button.innerHTML = button.dataset.originalHtml || 'LOGIN →';
       }
-      errorBox.textContent = e && e.message ? e.message : String(e);
+      errorBox.style.cssText = 'display:block;min-height:0;margin:10px 0;padding:10px 12px;border:1px solid #f2b8b5;border-radius:8px;background:#fff1f0;color:#b42318;font-size:13px;line-height:1.5;font-weight:600;';
+      errorBox.textContent = 'LOGIN GAGAL: ' + (e && e.message ? e.message : String(e));
     })
     .loginUser(u, p);
 }

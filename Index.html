@@ -2276,6 +2276,25 @@ aside#nav .sidebar-logout{color:#fff!important;background:#ffffff18!important}
   vertical-align:middle!important;
 }
 
+
+
+/* Sidebar: grey background, hidden by default; hamburger toggles visibility */
+#appLayout #nav{
+ background:#e5e7eb!important;
+ border-right:1px solid #cbd5e1!important;
+ box-shadow:4px 0 18px rgba(15,23,42,.10)!important;
+}
+#appLayout #nav .sidebar-brand,
+#appLayout #nav .sidebar-section-label{color:#475569!important}
+#appLayout #nav button,
+#appLayout #nav .nav-link{color:#334155!important}
+#appLayout #nav button:hover,
+#appLayout #nav .nav-link:hover{background:#cbd5e1!important;color:#0f172a!important}
+#appLayout #nav button.active{background:#cbd5e1!important;color:#0f172a!important;border-left:3px solid #64748b!important}
+#appLayout #nav .nav-submenu{background:#dbe1e8!important}
+#appLayout #nav .nav-submenu button{color:#334155!important}
+#appLayout #nav .sidebar-brand{border-bottom-color:#cbd5e1!important}
+@media(min-width:521px){#appLayout.nav-hidden #nav{width:0!important;min-width:0!important;padding-top:0!important;padding-bottom:0!important}}
 </style>
 </head>
 
@@ -2308,7 +2327,7 @@ aside#nav .sidebar-logout{color:#fff!important;background:#ffffff18!important}
   <div class="top-tools"><div class="top-search"><span>⌕</span><input id="globalSearch" placeholder="Search item, brand, transaction..." oninput="searchDashboard(this.value)"></div><button class="top-notify" onclick="showNotifications()" title="Notifications">♧ <b id="notificationCount">0</b></button><div class="top-profile"><img class="profile-avatar company-avatar" src="https://media.licdn.com/dms/image/v2/C560BAQE_H3VSdT-V5g/company-logo_200_200/company-logo_200_200/0/1630662699314/pt_samudera_mulia_abadi_logo?e=2147483647&v=beta&t=2AegiZHqk5A1VNL922l4d4WEB2WpELKi6-eVaZ1PFOo" alt="PT Samudera Mulia Abadi" referrerpolicy="no-referrer"><span><b id="topUser">User</b><small id="topRole">Inventory</small></span></div><button class="btn gray" onclick="changeMyPasswordUI()" style="font-size:11px">Ubah Password</button></div>
 </div>
 
-<div class="layout" id="appLayout">
+<div class="layout nav-hidden" id="appLayout">
 
   <!-- NAVIGATION -->
   <aside id="nav">

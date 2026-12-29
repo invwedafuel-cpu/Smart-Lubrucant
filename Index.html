@@ -3331,6 +3331,13 @@ function init() {
   if (INITIAL_LOAD_TIMEOUT) clearTimeout(INITIAL_LOAD_TIMEOUT);
   INITIAL_LOAD_TIMEOUT = setTimeout(() => {
     if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
+    ++INITIAL_LOAD_ID; // Ignore any late response from the timed-out request.
+    AUTH_TOKEN = '';
+    CURRENT_ROLE = '';
+    try {
+      localStorage.removeItem('smartLubricantAuthToken');
+      sessionStorage.removeItem('smartLubricantAuthToken');
+    } catch (e) {}
     const button = document.querySelector('.login-submit');
     if (button) {
       button.disabled = false;

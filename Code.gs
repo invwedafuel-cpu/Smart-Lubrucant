@@ -225,7 +225,13 @@ function headers_(sh) {
     .getValues()[0].map(String);
 }
 
+let REQUEST_ROWS_CACHE_ = null;
+
 function rows_(name) {
+  if (REQUEST_ROWS_CACHE_ && Object.prototype.hasOwnProperty.call(REQUEST_ROWS_CACHE_, name)) {
+    return REQUEST_ROWS_CACHE_[name];
+  }
+
   const sh = ss_().getSheetByName(name);
 
   if (!sh || sh.getLastRow() < 2) return [];
@@ -324,22 +330,76 @@ function active_(a) {
    INITIAL DATA
 ===================================================== */
 
+// Small authenticated response so the user can enter the app immediately.
+// Full transaction history is loaded separately in the background.
+function getLoginShellData(token) {
+  const session = requireAuth_(token);
+  return {
+    user: session.user,
+    role: session.role,
+    isAdmin: String(session.role).toLowerCase() === 'admin',
+    items: rows_('Items'),
+    prices: [],
+    storages: rows_('Storage').filter(x => active_(x.Active)),
+    issued: [],
+    received: [],
+    transfers: [],
+    stock: []
+  };
+}
+
 function getInitialData(token) {
   const session = requireAuth_(token);
   const isAdmin = String(session.role).toLowerCase() === 'admin';
 
-  return {
-    user: session.user,
-    role: session.role,
-    isAdmin: isAdmin,
-    items: rows_('Items'),
-    prices: isAdmin ? rows_('PO_Price').filter(x => active_(x.Active)) : [],
-    storages: rows_('Storage').filter(x => active_(x.Active)),
-    issued: getTransactionRows_('Issued'),
-    received: getTransactionRows_('Received'),
-    transfers: getTransactionRows_('Transfer'),
-    stock: calculateStock_()
-  };
+  // Read only sheets required to build the first screen. In particular,
+  // do not scan Activity_Log during login: it can grow indefinitely and is
+  // not used by the dashboard's initial data payload.
+  const initialSheets = [
+    'Items', 'PO_Price', 'Storage',
+    'Issued_Header', 'Issued_Detail',
+    'Received_Header', 'Received_Detail',
+    'Transfer_Header', 'Transfer_Detail'
+  ];
+  const ss = ss_();
+  const snapshot = {};
+  initialSheets.forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2 || sh.getLastColumn() === 0) {
+      snapshot[name] = [];
+      return;
+    }
+
+    const headers = headers_(sh);
+    const values = sh.getRange(2, 1, sh.getLastRow() - 1, headers.length).getValues();
+    snapshot[name] = values.map(row => {
+      const obj = {};
+      headers.forEach((key, index) => {
+        obj[key] = row[index] instanceof Date
+          ? Utilities.formatDate(row[index], Session.getScriptTimeZone(), 'yyyy-MM-dd')
+          : row[index];
+      });
+      return obj;
+    });
+  });
+
+  REQUEST_ROWS_CACHE_ = snapshot;
+  try {
+    return {
+      user: session.user,
+      role: session.role,
+      isAdmin: isAdmin,
+      items: rows_('Items'),
+      prices: isAdmin ? rows_('PO_Price').filter(x => active_(x.Active)) : [],
+      storages: rows_('Storage').filter(x => active_(x.Active)),
+      issued: getTransactionRows_('Issued'),
+      received: getTransactionRows_('Received'),
+      transfers: getTransactionRows_('Transfer'),
+      stock: calculateStock_()
+    };
+  } finally {
+    REQUEST_ROWS_CACHE_ = null;
+  }
 }
 
 /* =====================================================
@@ -359,16 +419,24 @@ function getTransactionRows_(module) {
   const ds = rows_(cfg[1]);
 
   const items = {};
-  rows_('Items').forEach(x => items[x.Item_Number] = x);
+  rows_('Items').forEach(x => items[String(x.Item_Number)] = x);
 
   const stores = {};
-  rows_('Storage').forEach(x => stores[x.Storage_Code] = x);
+  rows_('Storage').forEach(x => stores[String(x.Storage_Code)] = x);
+
+  // Group details once. Avoid scanning the entire detail sheet for every header.
+  const detailsByHeader = {};
+  ds.forEach(d => {
+    const key = String(d.Header_ID);
+    if (!detailsByHeader[key]) detailsByHeader[key] = [];
+    detailsByHeader[key].push(d);
+  });
 
   const out = [];
 
   hs.forEach(h => {
-    ds.filter(d => String(d.Header_ID) === String(h.Header_ID))
-      .forEach(d => {
+    const headerDetails = detailsByHeader[String(h.Header_ID)] || [];
+    headerDetails.forEach(d => {
         const it = items[d.Item_Number] || {};
 
         const st = stores[
@@ -989,6 +1057,10 @@ function deleteTransaction(module, id, token) {
 function calculateStock_() {
   const TARGET_STORAGES = ['HUBWHW1', 'HUBWHW2'];
   const items = rows_('Items');
+  const itemsByNumber = {};
+  items.forEach(item => {
+    itemsByNumber[String(item.Item_Number)] = item;
+  });
   const balances = {};
 
   function normalizeStorage_(value) {
@@ -1008,9 +1080,7 @@ function calculateStock_() {
     const key = store + '|' + String(itemNumber);
 
     if (!balances[key]) {
-      const item = items.find(
-        x => String(x.Item_Number) === String(itemNumber)
-      ) || {};
+      const item = itemsByNumber[String(itemNumber)] || {};
 
       balances[key] = {
         Storage_Code: store,

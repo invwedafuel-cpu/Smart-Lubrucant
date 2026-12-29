@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - ui/modern-dashboard-logout
   workflow_dispatch:
 
 jobs:
@@ -35,5 +36,24 @@ jobs:
       - name: Push source to Google Apps Script
         run: clasp push --force
 
-      - name: Create a new Web App deployment
-        run: clasp deploy --description "Smart Lubricant Inventory new URL $GITHUB_SHA"
+      - name: Update the requested existing Web App URL
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET_DEPLOYMENT_ID="AKfycbwaZ8k_itdwbZ5o-i8NonX0GCS_oXO6B3S1deapPxwNG4SPUREb7geMa-XqN-7WLovD"
+
+          # Only update if the URL belongs to the Apps Script project in .clasp.json.
+          DEPLOYMENTS="$(clasp deployments 2>&1)"
+          printf '%s\n' "$DEPLOYMENTS"
+          if ! printf '%s\n' "$DEPLOYMENTS" | grep -Fq "$TARGET_DEPLOYMENT_ID"; then
+            echo "ERROR: The requested URL is not a deployment of this repository's Apps Script project. No deployment was changed."
+            exit 1
+          fi
+
+          DEPLOY_OUTPUT="$(clasp deploy -i "$TARGET_DEPLOYMENT_ID" -d "Standard UI $GITHUB_SHA" 2>&1)"
+          printf '%s\n' "$DEPLOY_OUTPUT"
+
+          DEPLOYMENT_URL="https://script.google.com/macros/s/$TARGET_DEPLOYMENT_ID/exec"
+          echo "web_app_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Updated existing Web App URL::$DEPLOYMENT_URL"

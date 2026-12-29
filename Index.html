@@ -1681,7 +1681,11 @@ aside#nav button.active{background:linear-gradient(100deg,#0878ed,#1599ef)!impor
 .nav-chevron{margin-left:auto!important;font-size:18px!important;opacity:.8!important;transition:transform .16s ease!important}
 .nav-group:hover>.nav-group-trigger .nav-chevron,.nav-group:focus-within>.nav-group-trigger .nav-chevron{transform:rotate(90deg)!important}
 .nav-submenu{display:none!important;position:absolute!important;left:calc(100% + 9px)!important;right:auto!important;top:0!important;width:194px!important;padding:8px!important;background:#fff!important;border:1px solid #dce4ef!important;border-radius:11px!important;box-shadow:0 14px 34px #10264a30!important;z-index:1000!important}
-.nav-group:hover>.nav-submenu,.nav-group:focus-within>.nav-submenu{display:block!important}
+.nav-group:hover>.nav-submenu,.nav-group:focus-within>.nav-submenu,.nav-group.open>.nav-submenu{display:block!important}
+.nav-group.open>.nav-group-trigger{background:#1c477d!important;color:#fff!important}
+.nav-group.open>.nav-group-trigger .nav-chevron{transform:rotate(90deg)!important}
+.nav-group>.nav-submenu{pointer-events:auto!important}
+@media(hover:hover){.nav-group:not(:hover):not(:focus-within)>.nav-submenu{display:none!important}}
 .nav-submenu button,.nav-submenu .nav-link{display:flex!important;min-height:36px!important;width:100%!important;padding:9px 11px!important;margin:2px 0!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#263c59!important;font-size:12px!important;font-weight:650!important}
 .nav-submenu button:hover,.nav-submenu .nav-link:hover{background:#edf4ff!important;color:#1459b7!important}
 aside#nav .sidebar-account{flex:0 0 auto!important;margin-top:auto!important;padding:12px 7px 9px!important;border-top:1px solid #ffffff25!important}
@@ -1705,6 +1709,12 @@ main::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
 #Dashboard .metric-card small{font-size:10px!important;font-weight:850!important;letter-spacing:.55px!important}
 #Dashboard .metric-card strong{font-size:25px!important;font-weight:850!important;margin-top:8px!important}
 #Dashboard .metric-card span{font-size:10px!important;margin-top:5px!important}
+#Dashboard .dashboard-toolbar{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;margin:0 0 14px!important;padding:10px 12px!important;background:#fff!important;border:1px solid #e1e7ef!important;border-radius:11px!important;box-shadow:0 2px 8px #18395c08!important}
+#Dashboard .dashboard-toolbar-title{display:flex!important;flex-direction:column!important;gap:3px!important;margin-right:auto!important}
+#Dashboard .dashboard-toolbar-title strong{font-size:12px!important;color:#203e5b!important}
+#Dashboard .dashboard-toolbar-title span{font-size:10px!important;color:#7a899a!important}
+#Dashboard .dashboard-toolbar label{display:flex!important;align-items:center!important;gap:8px!important;font-size:11px!important;color:#60758b!important;font-weight:700!important}
+#Dashboard .dashboard-toolbar select{height:34px!important;padding:0 10px!important;border:1px solid #dce4ee!important;border-radius:7px!important;background:#f9fbfd!important;color:#29445f!important;font-size:11px!important}
 #Dashboard .dash-grid{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:14px!important}
 #Dashboard .dash-panel{min-width:0!important;padding:16px!important;border:1px solid #e1e7ef!important;border-radius:12px!important;background:#fff!important;box-shadow:0 3px 12px #18395c0b!important}
 #Dashboard .dash-panel.dash-wide{grid-column:1/-1!important}
@@ -1727,6 +1737,7 @@ main::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
 .page-controls button:not(:disabled):hover{background:#edf5ff!important;border-color:#9dbbe0!important}
 .page-controls button:disabled{opacity:.4!important;cursor:not-allowed!important}
 .page-indicator{min-width:58px!important;text-align:center!important;color:#245ca7!important;font-weight:800!important}
+#Dashboard .monthly-line-chart{display:block!important;width:100%!important;height:240px!important;overflow:visible!important}
 @media(max-width:1050px){#Dashboard .cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}#Dashboard .dash-grid{grid-template-columns:1fr!important}#Dashboard .dash-panel.dash-wide{grid-column:1!important}}
 @media(max-width:650px){.top{padding:0 10px!important}.top .brand-title{font-size:12px!important;letter-spacing:.4px!important}.top .top-tools .top-search{display:none!important}aside#nav{width:190px!important;min-width:190px!important;flex-basis:190px!important;padding:12px 8px!important}.nav-submenu{left:calc(100% + 6px)!important;width:176px!important}main{padding:15px 10px!important}#Dashboard .cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}#Dashboard .metric-card{padding:12px!important}#Dashboard .metric-card strong{font-size:20px!important}.table-pagination{align-items:flex-start!important}.page-controls{width:100%!important}.page-controls label{margin-left:auto!important}}
 
@@ -1770,8 +1781,8 @@ main::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
     <div class="sidebar-section-label">NAVIGASI</div>
     <button class="active" data-page="Dashboard">⌂ &nbsp; Dashboard</button>
 
-    <div class="nav-group" tabindex="0">
-      <button type="button" class="nav-group-trigger">⇄ &nbsp; Transaksi <span class="nav-chevron">›</span></button>
+    <div class="nav-group" tabindex="0" aria-label="Menu Transaksi">
+      <button type="button" class="nav-group-trigger" aria-expanded="false">⇄ &nbsp; Transaksi <span class="nav-chevron">›</span></button>
       <div class="nav-submenu">
         <button data-page="Issued">Issued</button>
         <button data-page="Received">Received</button>
@@ -1780,8 +1791,8 @@ main::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
       </div>
     </div>
 
-    <div class="nav-group admin-only" tabindex="0">
-      <button type="button" class="nav-group-trigger">▦ &nbsp; Master Update <span class="nav-chevron">›</span></button>
+    <div class="nav-group admin-only" tabindex="0" aria-label="Menu Master Update">
+      <button type="button" class="nav-group-trigger" aria-expanded="false">▦ &nbsp; Master Update <span class="nav-chevron">›</span></button>
       <div class="nav-submenu">
         <button data-page="Item" class="admin-only">List Item</button>
         <button data-page="Price" class="admin-only">List PO Price</button>
@@ -1790,8 +1801,8 @@ main::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
       </div>
     </div>
 
-    <div class="nav-group admin-only" tabindex="0">
-      <button type="button" class="nav-group-trigger">◷ &nbsp; Monitor Request <span class="nav-chevron">›</span></button>
+    <div class="nav-group admin-only" tabindex="0" aria-label="Menu Monitor Request">
+      <button type="button" class="nav-group-trigger" aria-expanded="false">◷ &nbsp; Monitor Request <span class="nav-chevron">›</span></button>
       <div class="nav-submenu">
         <a class="nav-link" href="https://script.google.com/macros/s/AKfycbyO0T5C9UdtRySPAyzjkfAJ0I_bKWaE4SqEqVyb9AlMXwoYjfQiz9mTUvAr8bf5heAoEw/exec" target="_blank" rel="noopener noreferrer">Order Monitor ↗</a>
         <a class="nav-link" href="https://script.google.com/macros/s/AKfycbwRCDtY5_8OaoNN46b5angWRuaMq7le1j4fT299ErXCji4CYR0Ru_3zYVbuw_ezcq1Y/exec" target="_blank" rel="noopener noreferrer">Readiness ↗</a>
@@ -1809,6 +1820,18 @@ main::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
       <div class="head dash-welcome">
         <div><p class="dash-kicker">SMART LUBRICANT INVENTORY</p><h2>Dashboard Overview</h2><p class="dash-subtitle">Ringkasan persediaan dan aktivitas transaksi</p></div>
         <button class="btn gray" onclick="refresh()">↻ Refresh Data</button>
+      </div>
+
+      <div class="dashboard-toolbar">
+        <div class="dashboard-toolbar-title"><strong>Ringkasan Inventory</strong><span>Filter periode untuk grafik pergerakan stok</span></div>
+        <label for="dashPeriod">Periode grafik
+          <select id="dashPeriod" onchange="renderMonthlyChart()">
+            <option value="3">3 Bulan Terakhir</option>
+            <option value="6">6 Bulan Terakhir</option>
+            <option value="12" selected>12 Bulan Terakhir</option>
+          </select>
+        </label>
+        <button type="button" class="btn gray" onclick="refresh()">↻ Perbarui Data</button>
       </div>
 
       <div class="cards dash-metrics">
@@ -2326,23 +2349,44 @@ function toggleSidebar(){
 }
 
 $('nav').addEventListener('click', e => {
-  const b = e.target.closest('button[data-page]');
-
-  if (!b || b.classList.contains('hidden')) return;
-
-  document.querySelectorAll('aside button')
-    .forEach(x => x.classList.remove('active'));
-
-  b.classList.add('active');
-
-  document.querySelectorAll('.page')
-    .forEach(x => x.classList.remove('active'));
-
-  $(b.dataset.page).classList.add('active');
-
-  if (b.dataset.page === 'Users') {
-    loadUsers();
+  const groupTrigger=e.target.closest('.nav-group-trigger');
+  if(groupTrigger){
+    const group=groupTrigger.closest('.nav-group');
+    if(group){
+      const opening=!group.classList.contains('open');
+      document.querySelectorAll('#nav .nav-group').forEach(g=>{
+        g.classList.remove('open');
+        const t=g.querySelector('.nav-group-trigger');
+        if(t)t.setAttribute('aria-expanded','false');
+      });
+      if(opening){
+        group.classList.add('open');
+        groupTrigger.setAttribute('aria-expanded','true');
+      }
+    }
+    return;
   }
+  const b=e.target.closest('button[data-page]');
+  if(!b||b.classList.contains('hidden'))return;
+  const target=$(b.dataset.page);
+  if(!target)return;
+  document.querySelectorAll('aside button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  target.classList.add('active');
+  document.querySelectorAll('#nav .nav-group').forEach(g=>{
+    g.classList.remove('open');
+    const t=g.querySelector('.nav-group-trigger');
+    if(t)t.setAttribute('aria-expanded','false');
+  });
+  if(b.dataset.page==='Users')loadUsers();
+});
+document.querySelectorAll('#nav .nav-group').forEach(group=>{
+  group.addEventListener('pointerleave',()=>{
+    group.classList.remove('open');
+    const trigger=group.querySelector('.nav-group-trigger');
+    if(trigger)trigger.setAttribute('aria-expanded','false');
+  });
 });
 
 /* =====================================================
@@ -2858,22 +2902,31 @@ function barChart(rows){
 }
 function monthlyMovement(){
   const map={};
-  const add=(rows,qtyKey,kind)=>rows.forEach(r=>{
+  const add=(rows,qtyKey,kind)=>(rows||[]).forEach(r=>{
     const d=String(r.Actual_Date||'');
     const k=d.length>=7?d.slice(0,7):'No Date';
-    if(!map[k])map[k]={name:k,received:0,issued:0};
+    if(!map[k])map[k]={name:k,received:0,issued:0,transfer:0};
     map[k][kind]+=Number(r[qtyKey]||0);
   });
   add(approvedRows(DATA.received),'Qty_Rcv','received');
   add(approvedRows(DATA.issued),'Qty_Usage','issued');
   add(approvedRows(DATA.transfers),'Qty','transfer');
-  return Object.values(map).sort((a,b)=>a.name.localeCompare(b.name)).slice(-12);
+  return Object.values(map).sort((a,b)=>a.name.localeCompare(b.name));
 }
 function renderMonthlyChart(){
-  const rows=monthlyMovement();
+  const period=Number(($('dashPeriod')&&$('dashPeriod').value)||12);
+  const rows=monthlyMovement().slice(-period);
   if(!rows.length){$('chartMonthly').innerHTML='<div class="empty-chart">Belum ada transaksi approved untuk ditampilkan.</div>';return;}
   const max=Math.max(1,...rows.flatMap(x=>[x.received,x.issued,x.transfer]));
-  $('chartMonthly').innerHTML='<div class="bar-legend"><span><i class="legend-received"></i>Received</span><span><i class="legend-issued"></i>Issued</span><span><i class="legend-transfer"></i>Transfer</span></div><div class="monthly-bars">'+rows.map(x=>'<div class="month-column"><div class="month-bars"><i class="month-received" style="height:'+Math.max(2,x.received/max*100)+'%"></i><i class="month-issued" style="height:'+Math.max(2,x.issued/max*100)+'%"></i><i class="month-transfer" style="height:'+Math.max(2,x.transfer/max*100)+'%"></i></div><small>'+esc(x.name)+'</small></div>').join('')+'</div>';
+  const left=54,right=735,top=24,bottom=166;
+  const xAt=i=>rows.length===1?(left+right)/2:left+i*(right-left)/(rows.length-1);
+  const yAt=v=>bottom-(Number(v||0)/max)*(bottom-top);
+  const points=k=>rows.map((r,i)=>xAt(i).toFixed(1)+','+yAt(r[k]).toFixed(1)).join(' ');
+  const grid=[0,.25,.5,.75,1].map(p=>{const y=bottom-p*(bottom-top);return '<line x1="'+left+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="#e8edf4" stroke-dasharray="4 4"/><text x="'+(left-9)+'" y="'+(y+4)+'" text-anchor="end" fill="#8090a2" font-size="10">'+Math.round(max*p).toLocaleString('id-ID')+'</text>';}).join('');
+  const labels=rows.map((r,i)=>'<text x="'+xAt(i)+'" y="194" text-anchor="middle" fill="#708197" font-size="10">'+esc(r.name)+'</text>').join('');
+  const series=[['received','#2878e8'],['issued','#8056dc'],['transfer','#e7a32c']];
+  const paths=series.map(([k,c])=>'<polyline points="'+points(k)+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+rows.map((r,i)=>'<circle cx="'+xAt(i)+'" cy="'+yAt(r[k])+'" r="3.5" fill="'+c+'" stroke="#fff" stroke-width="1.5"/>').join('')).join('');
+  $('chartMonthly').innerHTML='<div class="bar-legend"><span><i class="legend-received"></i>Received</span><span><i class="legend-issued"></i>Issued</span><span><i class="legend-transfer"></i>Transfer</span></div><svg class="monthly-line-chart" viewBox="0 0 760 210" role="img" aria-label="Grafik pergerakan Received, Issued dan Transfer">'+grid+paths+labels+'</svg>';
 }
 function renderLowStock(){
   const map={};

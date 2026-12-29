@@ -1289,7 +1289,48 @@ input,select,textarea{border-radius:9px!important;border-color:#d5e0ed!important
 @media(max-width:1000px){main{padding:18px 16px 25px!important}.cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dash-grid{grid-template-columns:1fr!important}}
 @media(max-width:600px){.top{height:auto!important;min-height:62px!important;flex-wrap:wrap!important;padding:8px 12px!important}.top-tools{width:100%!important;flex-wrap:wrap!important}.layout{height:calc(100vh - 62px)!important}.cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}main{padding:14px 10px 22px!important}.head h2{font-size:21px!important}}
 
-  </style>
+  
+/* ===== REFERENCE LAYOUT CORRECTIONS ===== */
+/* Keep the navigation rail visible by default, like the supplied mockup. */
+#appLayout{display:flex!important;flex-direction:row!important;align-items:stretch!important}
+#appLayout #nav,#appLayout.nav-hidden #nav{
+ width:214px!important;min-width:214px!important;max-width:214px!important;
+ height:100%!important;opacity:1!important;pointer-events:auto!important;
+ padding:18px 12px 15px!important;transform:none!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ background:linear-gradient(180deg,#092e62 0%,#082650 58%,#061d40 100%)!important;
+ border:0!important;box-shadow:5px 0 18px #0b2c5514!important;
+}
+#appLayout main{flex:1 1 auto!important;width:calc(100% - 214px)!important;min-width:0!important}
+#appLayout.nav-hidden main{width:calc(100% - 214px)!important}
+/* Colorful first four KPI cards and two supporting value cards. */
+.cards.dash-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important}
+.cards.dash-metrics>.metric-card:nth-child(1){background:linear-gradient(125deg,#1688f4,#0964d8)!important;color:#fff!important}
+.cards.dash-metrics>.metric-card:nth-child(2){background:linear-gradient(125deg,#20c58b,#079b75)!important;color:#fff!important}
+.cards.dash-metrics>.metric-card:nth-child(3){background:linear-gradient(125deg,#ffbd35,#f18b0c)!important;color:#fff!important}
+.cards.dash-metrics>.metric-card:nth-child(4){background:linear-gradient(125deg,#9c72f6,#6845d6)!important;color:#fff!important}
+.cards.dash-metrics>.metric-card:nth-child(5),
+.cards.dash-metrics>.metric-card:nth-child(6){background:#fff!important;color:#173e66!important;border:1px solid #e2eaf4!important}
+.cards.dash-metrics>.metric-card:nth-child(-n+4) small,
+.cards.dash-metrics>.metric-card:nth-child(-n+4) strong,
+.cards.dash-metrics>.metric-card:nth-child(-n+4) span{color:#fff!important}
+.cards.dash-metrics>.metric-card{min-height:112px!important;padding:16px 17px!important;border-radius:14px!important}
+.dash-grid{grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr)!important;gap:14px!important}
+.dash-grid>.dash-wide{grid-column:1/-1!important}
+@media(max-width:1100px){
+ .cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #appLayout #nav,#appLayout.nav-hidden #nav{width:190px!important;min-width:190px!important;max-width:190px!important}
+ #appLayout main{width:calc(100% - 190px)!important}
+}
+@media(max-width:700px){
+ #appLayout #nav,#appLayout.nav-hidden #nav{position:fixed!important;left:0!important;top:62px!important;bottom:0!important;z-index:80!important;width:214px!important;min-width:214px!important;max-width:214px!important;box-shadow:10px 0 30px #0003!important}
+ #appLayout.nav-hidden #nav{transform:translateX(-110%)!important;pointer-events:none!important}
+ #appLayout:not(.nav-hidden) #nav{transform:translateX(0)!important}
+ #appLayout main{width:100%!important}
+ .dash-grid{grid-template-columns:1fr!important}
+}
+
+</style>
 </head>
 
 <body>

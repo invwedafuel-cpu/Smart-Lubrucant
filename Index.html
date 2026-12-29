@@ -3239,6 +3239,9 @@ function server(fn, args, ok) {
    LOGIN
 ===================================================== */
 
+let LOGIN_REQUEST_ID = 0;
+let LOGIN_REQUEST_TIMEOUT = null;
+
 function doLogin() {
   const u = $('loginUser').value.trim();
   const p = $('loginPass').value;
@@ -3252,14 +3255,31 @@ function doLogin() {
   }
   if (button && button.disabled) return;
 
+  const requestId = ++LOGIN_REQUEST_ID;
+  if (LOGIN_REQUEST_TIMEOUT) clearTimeout(LOGIN_REQUEST_TIMEOUT);
+
   if (button) {
     button.disabled = true;
     button.dataset.originalHtml = button.innerHTML;
     button.textContent = 'MEMERIKSA LOGIN...';
   }
 
+  // Give the server a bounded time to answer and never leave the button stuck.
+  LOGIN_REQUEST_TIMEOUT = setTimeout(() => {
+    if (requestId !== LOGIN_REQUEST_ID) return;
+    ++LOGIN_REQUEST_ID; // Ignore a late server response from this attempt.
+    if (button) {
+      button.disabled = false;
+      button.innerHTML = button.dataset.originalHtml || 'LOGIN →';
+    }
+    errorBox.textContent =
+      'Server belum merespons proses login. Silakan coba lagi. Jika berulang, periksa deployment dan akses Spreadsheet.';
+  }, 30000);
+
   google.script.run
     .withSuccessHandler(r => {
+      if (requestId !== LOGIN_REQUEST_ID) return;
+      if (LOGIN_REQUEST_TIMEOUT) clearTimeout(LOGIN_REQUEST_TIMEOUT);
       if (!r || !r.ok || !r.token) {
         if (button) {
           button.disabled = false;
@@ -3276,10 +3296,13 @@ function doLogin() {
         sessionStorage.setItem('smartLubricantAuthToken', AUTH_TOKEN);
       } catch (e) {}
 
-      // Do not hide the login screen until inventory data has loaded and rendered.
+      // Authentication succeeded; initial inventory loading is the next stage.
+      if (button) button.textContent = 'LOGIN BERHASIL, MEMUAT DATA...';
       init();
     })
     .withFailureHandler(e => {
+      if (requestId !== LOGIN_REQUEST_ID) return;
+      if (LOGIN_REQUEST_TIMEOUT) clearTimeout(LOGIN_REQUEST_TIMEOUT);
       if (button) {
         button.disabled = false;
         button.innerHTML = button.dataset.originalHtml || 'LOGIN →';

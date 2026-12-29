@@ -2333,6 +2333,81 @@ aside#nav .sidebar-logout{color:#fff!important;background:#ffffff18!important}
 #appLayout #nav .sidebar-brand{border-bottom-color:#cbd5e1!important}
 @media(min-width:521px){#appLayout.nav-hidden #nav{width:0!important;min-width:0!important;padding-top:0!important;padding-bottom:0!important}}
 </style>
+
+  <style id="final-neutral-sidebar">
+    /* Sidebar netral: hilangkan latar biru tua dan warna biru pada menu */
+    #appLayout #nav,
+    #appLayout:not(.nav-hidden) #nav {
+      background: #f1f2f4 !important;
+      background-image: none !important;
+      color: #374151 !important;
+      border-right: 1px solid #d7dbe0 !important;
+      box-shadow: 2px 0 10px rgba(15,23,42,.04) !important;
+    }
+    #appLayout #nav:before,
+    #appLayout #nav .sidebar-section-label {
+      color: #6b7280 !important;
+    }
+    #appLayout #nav .sidebar-brand,
+    #appLayout #nav .sidebar-brand *,
+    #appLayout #nav .user-profile,
+    #appLayout #nav .user-profile * {
+      color: #263445 !important;
+    }
+    #appLayout #nav button,
+    #appLayout #nav .nav-link {
+      color: #374151 !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    #appLayout #nav button:hover,
+    #appLayout #nav .nav-link:hover {
+      color: #1f2937 !important;
+      background: #e5e7eb !important;
+      border-color: #d9dde2 !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    #appLayout #nav button.active,
+    #appLayout #nav .nav-link.active {
+      color: #1f2937 !important;
+      background: #dfe3e8 !important;
+      border: 1px solid #cbd1d8 !important;
+      box-shadow: inset 3px 0 #7b8794 !important;
+    }
+    #appLayout #nav .nav-submenu,
+    #appLayout #nav .submenu {
+      background: #e9ecef !important;
+      border-color: #d7dbe0 !important;
+    }
+    #appLayout #nav .logout,
+    #appLayout #nav .logout-btn,
+    #appLayout #nav button[id*="logout"],
+    #appLayout #nav button[onclick*="logout"] {
+      color: #374151 !important;
+      background: #e5e7eb !important;
+      border: 1px solid #cbd1d8 !important;
+    }
+    .sidebar-toggle {
+      color: #374151 !important;
+      background: #f1f2f4 !important;
+      border: 1px solid #d1d5db !important;
+      box-shadow: none !important;
+    }
+    .sidebar-toggle:hover {
+      color: #111827 !important;
+      background: #e5e7eb !important;
+    }
+    @media (max-width: 520px) {
+      #appLayout #nav {
+        background: #f1f2f4 !important;
+        border-right: 1px solid #d7dbe0 !important;
+        box-shadow: 8px 0 24px rgba(15,23,42,.12) !important;
+      }
+    }
+  </style>
+
 </head>
 
 <body>

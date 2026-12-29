@@ -330,6 +330,24 @@ function active_(a) {
    INITIAL DATA
 ===================================================== */
 
+// Small authenticated response so the user can enter the app immediately.
+// Full transaction history is loaded separately in the background.
+function getLoginShellData(token) {
+  const session = requireAuth_(token);
+  return {
+    user: session.user,
+    role: session.role,
+    isAdmin: String(session.role).toLowerCase() === 'admin',
+    items: rows_('Items'),
+    prices: [],
+    storages: rows_('Storage').filter(x => active_(x.Active)),
+    issued: [],
+    received: [],
+    transfers: [],
+    stock: []
+  };
+}
+
 function getInitialData(token) {
   const session = requireAuth_(token);
   const isAdmin = String(session.role).toLowerCase() === 'admin';

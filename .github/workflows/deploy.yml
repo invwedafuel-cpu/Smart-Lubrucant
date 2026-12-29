@@ -36,21 +36,24 @@ jobs:
       - name: Push source to Google Apps Script
         run: clasp push --force
 
-      - name: Create new Web App deployment
+      - name: Update the requested existing Web App URL
         id: deploy
         shell: bash
         run: |
           set -euo pipefail
-          DEPLOY_OUTPUT="$(clasp deploy -d "Smart Lubricant Inventory $GITHUB_SHA" 2>&1)"
-          printf '%s\n' "$DEPLOY_OUTPUT"
+          TARGET_DEPLOYMENT_ID="AKfycbz1JHJCl9QBiNtUt0BL0zhSE_0CgMJPUzlMG0rqKhHNENLLUeG7B65MHvb1gFOMeGmA"
 
-          # clasp deploy reports the deployment ID, not the full /exec URL.
-          DEPLOYMENT_ID="$(printf '%s\n' "$DEPLOY_OUTPUT" | sed -nE 's/^Deployed[[:space:]]+([^[:space:]]+).*/\1/p' | tail -n 1)"
-          if [ -z "$DEPLOYMENT_ID" ]; then
-            echo "ERROR: clasp deploy completed but no deployment ID was found."
+          # Only update if the URL belongs to the Apps Script project in .clasp.json.
+          DEPLOYMENTS="$(clasp deployments 2>&1)"
+          printf '%s\n' "$DEPLOYMENTS"
+          if ! printf '%s\n' "$DEPLOYMENTS" | grep -Fq "$TARGET_DEPLOYMENT_ID"; then
+            echo "ERROR: The requested URL is not a deployment of this repository's Apps Script project. No deployment was changed."
             exit 1
           fi
 
-          DEPLOYMENT_URL="https://script.google.com/macros/s/$DEPLOYMENT_ID/exec"
+          DEPLOY_OUTPUT="$(clasp deploy -i "$TARGET_DEPLOYMENT_ID" -d "Standard UI $GITHUB_SHA" 2>&1)"
+          printf '%s\n' "$DEPLOY_OUTPUT"
+
+          DEPLOYMENT_URL="https://script.google.com/macros/s/$TARGET_DEPLOYMENT_ID/exec"
           echo "web_app_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
-          echo "::notice title=New Web App URL::$DEPLOYMENT_URL"
+          echo "::notice title=Updated existing Web App URL::$DEPLOYMENT_URL"

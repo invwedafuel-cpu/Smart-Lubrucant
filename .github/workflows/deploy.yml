@@ -41,7 +41,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TARGET_DEPLOYMENT_ID="AKfycbz1JHJCl9QBiNtUt0BL0zhSE_0CgMJPUzlMG0rqKhHNENLLUeG7B65MHvb1gFOMeGmA"
+          TARGET_DEPLOYMENT_ID="AKfycbwaZ8k_itdwbZ5o-i8NonX0GCS_oXO6B3S1deapPxwNG4SPUREb7geMa-XqN-7WLovD"
 
           # Only update if the URL belongs to the Apps Script project in .clasp.json.
           DEPLOYMENTS="$(clasp deployments 2>&1)"

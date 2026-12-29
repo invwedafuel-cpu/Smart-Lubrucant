@@ -225,7 +225,13 @@ function headers_(sh) {
     .getValues()[0].map(String);
 }
 
+let REQUEST_ROWS_CACHE_ = null;
+
 function rows_(name) {
+  if (REQUEST_ROWS_CACHE_ && Object.prototype.hasOwnProperty.call(REQUEST_ROWS_CACHE_, name)) {
+    return REQUEST_ROWS_CACHE_[name];
+  }
+
   const sh = ss_().getSheetByName(name);
 
   if (!sh || sh.getLastRow() < 2) return [];
@@ -328,18 +334,47 @@ function getInitialData(token) {
   const session = requireAuth_(token);
   const isAdmin = String(session.role).toLowerCase() === 'admin';
 
-  return {
-    user: session.user,
-    role: session.role,
-    isAdmin: isAdmin,
-    items: rows_('Items'),
-    prices: isAdmin ? rows_('PO_Price').filter(x => active_(x.Active)) : [],
-    storages: rows_('Storage').filter(x => active_(x.Active)),
-    issued: getTransactionRows_('Issued'),
-    received: getTransactionRows_('Received'),
-    transfers: getTransactionRows_('Transfer'),
-    stock: calculateStock_()
-  };
+  // Read each worksheet once for this initial page load. Transaction builders
+  // and stock calculation reuse this snapshot instead of repeatedly querying Sheets.
+  const ss = ss_();
+  const snapshot = {};
+  Object.keys(SCHEMAS).forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2 || sh.getLastColumn() === 0) {
+      snapshot[name] = [];
+      return;
+    }
+
+    const headers = headers_(sh);
+    const values = sh.getRange(2, 1, sh.getLastRow() - 1, headers.length).getValues();
+    snapshot[name] = values.map(row => {
+      const obj = {};
+      headers.forEach((key, index) => {
+        obj[key] = row[index] instanceof Date
+          ? Utilities.formatDate(row[index], Session.getScriptTimeZone(), 'yyyy-MM-dd')
+          : row[index];
+      });
+      return obj;
+    });
+  });
+
+  REQUEST_ROWS_CACHE_ = snapshot;
+  try {
+    return {
+      user: session.user,
+      role: session.role,
+      isAdmin: isAdmin,
+      items: rows_('Items'),
+      prices: isAdmin ? rows_('PO_Price').filter(x => active_(x.Active)) : [],
+      storages: rows_('Storage').filter(x => active_(x.Active)),
+      issued: getTransactionRows_('Issued'),
+      received: getTransactionRows_('Received'),
+      transfers: getTransactionRows_('Transfer'),
+      stock: calculateStock_()
+    };
+  } finally {
+    REQUEST_ROWS_CACHE_ = null;
+  }
 }
 
 /* =====================================================

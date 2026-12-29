@@ -2149,6 +2149,83 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#8bb
  .tablewrap{overflow-x:auto!important}
 }
 
+
+/* FINAL FIX: sidebar contrast and menu stacking */
+#appLayout, .layout { isolation:isolate!important; }
+#appLayout > aside#nav, .layout > aside#nav, aside#nav {
+  position:relative!important;
+  z-index:9999!important;
+  flex:0 0 214px!important;
+  width:214px!important;
+  min-width:214px!important;
+  max-width:214px!important;
+  height:100%!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:visible!important;
+  background:#0b2d59!important;
+  color:#f4f8ff!important;
+}
+aside#nav .sidebar-brand,
+aside#nav .sidebar-brand strong,
+aside#nav .sidebar-brand b,
+aside#nav .sidebar-section-label,
+aside#nav .sidebar-account,
+aside#nav .sidebar-user-meta strong,
+aside#nav .sidebar-user-meta small,
+aside#nav button,
+aside#nav .nav-link,
+aside#nav .nav-group-trigger,
+aside#nav .nav-chevron {
+  color:#f4f8ff!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+aside#nav .sidebar-brand b{color:#ffd66b!important}
+aside#nav button, aside#nav .nav-link {
+  background:transparent!important;
+  text-shadow:none!important;
+}
+aside#nav button:hover, aside#nav .nav-link:hover {
+  color:#fff!important;
+  background:#1b477d!important;
+}
+aside#nav button.active {
+  color:#174a8c!important;
+  background:#edf4ff!important;
+}
+aside#nav .nav-group{position:relative!important;z-index:10000!important}
+aside#nav .nav-submenu{
+  position:absolute!important;
+  left:calc(100% + 8px)!important;
+  top:0!important;
+  z-index:10001!important;
+  background:#fff!important;
+  border:1px solid #dce4ef!important;
+  box-shadow:0 12px 30px #10264a35!important;
+}
+aside#nav .nav-submenu button,
+aside#nav .nav-submenu .nav-link{
+  color:#263c59!important;
+  background:#fff!important;
+}
+aside#nav .nav-submenu button:hover,
+aside#nav .nav-submenu .nav-link:hover{
+  color:#1459b7!important;
+  background:#edf4ff!important;
+}
+aside#nav .sidebar-account{margin-top:auto!important}
+aside#nav .sidebar-logout{color:#fff!important;background:#ffffff18!important}
+.layout > main, #appLayout > main, main{position:relative!important;z-index:1!important;min-width:0!important}
+@media(max-width:700px){
+  #appLayout > aside#nav, .layout > aside#nav, aside#nav{
+    position:relative!important;width:100%!important;min-width:0!important;max-width:none!important;
+    height:auto!important;max-height:42vh!important;overflow-y:auto!important;overflow-x:hidden!important;
+  }
+  aside#nav .nav-submenu{position:static!important;width:auto!important;margin:4px 0 6px 14px!important;box-shadow:none!important}
+}
+
 </style>
 </head>
 

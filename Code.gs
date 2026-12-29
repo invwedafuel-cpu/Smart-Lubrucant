@@ -334,11 +334,18 @@ function getInitialData(token) {
   const session = requireAuth_(token);
   const isAdmin = String(session.role).toLowerCase() === 'admin';
 
-  // Read each worksheet once for this initial page load. Transaction builders
-  // and stock calculation reuse this snapshot instead of repeatedly querying Sheets.
+  // Read only sheets required to build the first screen. In particular,
+  // do not scan Activity_Log during login: it can grow indefinitely and is
+  // not used by the dashboard's initial data payload.
+  const initialSheets = [
+    'Items', 'PO_Price', 'Storage',
+    'Issued_Header', 'Issued_Detail',
+    'Received_Header', 'Received_Detail',
+    'Transfer_Header', 'Transfer_Detail'
+  ];
   const ss = ss_();
   const snapshot = {};
-  Object.keys(SCHEMAS).forEach(name => {
+  initialSheets.forEach(name => {
     const sh = ss.getSheetByName(name);
     if (!sh || sh.getLastRow() < 2 || sh.getLastColumn() === 0) {
       snapshot[name] = [];

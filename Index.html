@@ -3893,8 +3893,14 @@ function renderApprovalResult(module,result){
  out+='</div><h4>Daftar Item ('+result.items.length+')</h4><div class="tablewrap"><table><thead><tr><th>Item Number</th><th>Description</th><th>Type</th><th>Brand</th><th>Qty</th><th>UoM</th><th>Remarks</th></tr></thead><tbody>';
  result.items.forEach(x=>out+='<tr><td>'+esc(x.Item_Number)+'</td><td>'+esc(x.Item_Description)+'</td><td>'+esc(x.Type)+'</td><td>'+esc(x.Brand)+'</td><td>'+esc(x.Qty)+'</td><td>'+esc(x.UoM)+'</td><td>'+esc(x.Remarks)+'</td></tr>');
  out+='</tbody></table></div>';
- if(status==='PENDING')out+='<div class="head-actions"><button class="btn green" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="APPROVED">Approve Semua Item</button><button class="btn gray" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="REJECTED">Reject Semua Item</button></div>';else out+='<p class="muted">Transaksi sudah diproses.</p>';
+ if(status==='PENDING')out+='<div class="head-actions"><button class="btn green" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="APPROVED">Approve Semua Item</button><button class="btn gray" data-mod="'+esc(module)+'" data-ref="'+esc(result.reference)+'" data-decision="REJECTED">Reject Semua Item</button></div>';else out+='<p class="muted">Transaksi sudah diproses.</p><div class="head-actions"><button class="btn" type="button" onclick="doneApproval(\''+esc(module)+'\')">Done</button></div>';
  target.innerHTML=out+'</div>';target.querySelectorAll('[data-decision]').forEach(x=>x.addEventListener('click',()=>reviewSearchedTransaction(x.dataset.mod,x.dataset.ref,x.dataset.decision)));
+}
+function doneApproval(module){
+ const result=$('approvalResult'+module);
+ const input=$('approvalRef'+module);
+ if(result) result.innerHTML='';
+ if(input){input.value='';input.focus();}
 }
 function reviewSearchedTransaction(module,reference,decision){
   if(!confirm((decision==='APPROVED'?'Approve':'Reject')+' seluruh item transaksi '+reference+'?'))return;

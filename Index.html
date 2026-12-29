@@ -3240,27 +3240,51 @@ function server(fn, args, ok) {
 ===================================================== */
 
 function doLogin() {
-  const u = $('loginUser').value;
+  const u = $('loginUser').value.trim();
   const p = $('loginPass').value;
+  const errorBox = $('loginError');
+  const button = document.querySelector('.login-submit');
 
-  $('loginError').textContent = '';
+  errorBox.textContent = '';
+  if (!u || !p) {
+    errorBox.textContent = 'Masukkan User Name dan Password.';
+    return;
+  }
+  if (button && button.disabled) return;
+
+  if (button) {
+    button.disabled = true;
+    button.dataset.originalHtml = button.innerHTML;
+    button.textContent = 'MEMERIKSA LOGIN...';
+  }
 
   google.script.run
     .withSuccessHandler(r => {
+      if (!r || !r.ok || !r.token) {
+        if (button) {
+          button.disabled = false;
+          button.innerHTML = button.dataset.originalHtml || 'LOGIN →';
+        }
+        errorBox.textContent = 'Server tidak mengembalikan sesi login yang valid. Silakan coba kembali.';
+        return;
+      }
+
       AUTH_TOKEN = r.token;
-      CURRENT_ROLE = r.role;
+      CURRENT_ROLE = r.role || '';
       try {
         localStorage.setItem('smartLubricantAuthToken', AUTH_TOKEN);
         sessionStorage.setItem('smartLubricantAuthToken', AUTH_TOKEN);
       } catch (e) {}
 
-      $('loginOverlay').classList.add('hidden');
-
-      applyRoleUI();
+      // Do not hide the login screen until inventory data has loaded and rendered.
       init();
     })
     .withFailureHandler(e => {
-      $('loginError').textContent = e.message || String(e);
+      if (button) {
+        button.disabled = false;
+        button.innerHTML = button.dataset.originalHtml || 'LOGIN →';
+      }
+      errorBox.textContent = e && e.message ? e.message : String(e);
     })
     .loginUser(u, p);
 }
@@ -3297,19 +3321,68 @@ function changeMyPasswordUI() {
   });
 }
 
+let INITIAL_LOAD_ID = 0;
+
 function init() {
-  server('getInitialData', [], d => {
-    DATA = d;
-    CURRENT_ROLE = d.role || CURRENT_ROLE;
+  const loadId = ++INITIAL_LOAD_ID;
+  const token = AUTH_TOKEN;
 
-    // Hide the login overlay only after the saved token has been
-    // successfully validated by the server.
-    $('loginError').textContent = '';
-    $('loginOverlay').classList.add('hidden');
+  google.script.run
+    .withSuccessHandler(d => {
+      // Ignore an older response if the user has since logged in again.
+      if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
 
-    applyRoleUI();
-    render();
-  });
+      try {
+        if (!d || !Array.isArray(d.items) || !Array.isArray(d.stock)) {
+          throw new Error('Data inventory yang diterima tidak lengkap.');
+        }
+
+        DATA = d;
+        CURRENT_ROLE = d.role || CURRENT_ROLE;
+        applyRoleUI();
+        render();
+
+        $('loginError').textContent = '';
+        $('loginOverlay').classList.add('hidden');
+
+        const button = document.querySelector('.login-submit');
+        if (button) {
+          button.disabled = false;
+          button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
+        }
+      } catch (err) {
+        console.error('Inventory render error:', err);
+        $('loginOverlay').classList.remove('hidden');
+        $('loginError').textContent = 'Login berhasil, tetapi tampilan inventory gagal dimuat: ' +
+          (err && err.message ? err.message : String(err));
+        const button = document.querySelector('.login-submit');
+        if (button) {
+          button.disabled = false;
+          button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
+        }
+      }
+    })
+    .withFailureHandler(e => {
+      if (loadId !== INITIAL_LOAD_ID || token !== AUTH_TOKEN) return;
+
+      const message = e && e.message ? e.message : String(e);
+      AUTH_TOKEN = '';
+      CURRENT_ROLE = '';
+      try {
+        localStorage.removeItem('smartLubricantAuthToken');
+        sessionStorage.removeItem('smartLubricantAuthToken');
+      } catch (err) {}
+
+      $('loginOverlay').classList.remove('hidden');
+      $('loginError').textContent = 'Login diterima, tetapi data inventory gagal diambil: ' + message;
+
+      const button = document.querySelector('.login-submit');
+      if (button) {
+        button.disabled = false;
+        button.innerHTML = button.dataset.originalHtml || 'LOGIN <span aria-hidden="true">→</span>';
+      }
+    })
+    .getInitialData(token);
 }
 
 function applyRoleUI() {
@@ -4644,8 +4717,7 @@ function toggleUser(id, active) {
 
   AUTH_TOKEN = savedToken;
 
-  // Keep the login screen hidden while the server validates the saved token.
-  $('loginOverlay').classList.add('hidden');
+  // Keep the login screen visible until the saved token is validated and data renders.
 
   // Re-save to both stores so the session survives refresh and browser navigation.
   try {

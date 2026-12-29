@@ -1785,6 +1785,56 @@ main::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
 .tablewrap::-webkit-scrollbar:vertical{display:none!important;width:0!important}
 .tablewrap::-webkit-scrollbar:horizontal{height:10px!important}
 
+
+/* ===== FINAL CONSISTENT LIGHT UI + HOVER NAV + TABLE TOOLBAR ===== */
+:root{color-scheme:light!important;--app-bg:#f3f6fb;--app-line:#e1e8f0}
+html,body{background:#f3f6fb!important;color:#23364d!important}
+.top{background:#fff!important;color:#17324f!important}
+.top .brand-title{color:#17324f!important}
+.top .brand-title:before{content:none!important;display:none!important}
+.layout{background:#f3f6fb!important}
+main{background:#f3f6fb!important}
+.nav-group{position:relative!important}
+.nav-group-trigger{cursor:pointer!important}
+.nav-group>.nav-submenu{left:calc(100% - 1px)!important;right:auto!important;top:0!important;margin:0!important}
+.nav-group:hover>.nav-submenu,.nav-group:focus-within>.nav-submenu,.nav-group.open>.nav-submenu{display:block!important}
+.nav-group.open>.nav-group-trigger,.nav-group:hover>.nav-group-trigger{background:#16477f!important;color:#fff!important}
+.nav-submenu{background:#fff!important;border:1px solid #d9e3ef!important;box-shadow:0 14px 34px #10264a28!important}
+.nav-submenu button,.nav-submenu .nav-link{color:#263c59!important}
+.nav-submenu button:hover,.nav-submenu .nav-link:hover{background:#edf4ff!important;color:#1459b7!important}
+#Dashboard .dash-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#Dashboard .dash-panel,#Dashboard .metric-card{color:#213a55!important}
+#Dashboard .dash-panel h3{color:#1c3b59!important}
+#Dashboard .dash-panel p,#Dashboard .dash-panel small,#Dashboard .dash-panel span{color:#718096}
+#Dashboard .storage-tile{background:#f2f7fd!important;border:1px solid #dfe8f2!important}
+#Dashboard .storage-tile strong{color:#1768ad!important}
+#Dashboard .activity-row{border-color:#e7edf4!important}
+#Dashboard .activity-main b,#Dashboard .activity-row>strong{color:#334b65!important}
+#Dashboard .activity-main small{color:#8190a2!important}
+#Dashboard .bar-label{color:#42566e!important}
+#Dashboard .bar-track{background:#e5edf5!important}
+#Dashboard .monthly-line-chart{max-width:100%!important}
+.table-toolbar{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;padding:11px 12px!important;margin:10px 0 0!important;background:#fff!important;border:1px solid #dfe5ee!important;border-bottom:0!important;border-radius:10px 10px 0 0!important}
+.table-search{display:flex!important;align-items:center!important;gap:8px!important;flex:1 1 300px!important;max-width:420px!important;min-height:38px!important;padding:0 11px!important;border:1px solid #d7e0eb!important;border-radius:8px!important;background:#fff!important;color:#718096!important}
+.table-search-input{width:100%!important;min-width:0!important;border:0!important;outline:0!important;background:transparent!important;color:#263b53!important;font:inherit!important;font-size:12px!important}
+.table-search-input::placeholder{color:#8a98a9!important}
+.table-status-filter{display:flex!important;align-items:center!important;gap:7px!important;color:#60758b!important;font-size:12px!important;font-weight:650!important}
+.table-status-filter select{min-height:36px!important;padding:0 10px!important;border:1px solid #d7e0eb!important;border-radius:8px!important;background:#fff!important;color:#334b65!important}
+.table-result-count{margin-left:auto!important;color:#8190a2!important;font-size:11px!important}
+.tablewrap{overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;height:auto!important;scrollbar-width:thin!important;scrollbar-color:#78a6c9 #edf2f7!important}
+.tablewrap::-webkit-scrollbar:vertical{display:none!important;width:0!important}
+.tablewrap::-webkit-scrollbar:horizontal{height:10px!important}
+.tablewrap table{min-width:max-content!important;width:100%!important}
+.tablewrap th{background:#f0f5fa!important;color:#40566e!important}
+.tablewrap td{background:#fff!important;color:#2b3e53!important}
+.table-pagination{background:#fff!important;color:#64748b!important}
+.status-pill{display:inline-block!important;padding:4px 8px!important;border-radius:20px!important;font-size:10px!important;font-weight:800!important;white-space:nowrap!important}
+.status-approved{background:#e4f6ed!important;color:#168052!important}
+.status-pending{background:#fff4d9!important;color:#a66b08!important}
+.status-rejected{background:#fde8e8!important;color:#b42332!important}
+@media(max-width:1050px){#Dashboard .dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:650px){.nav-group>.nav-submenu{left:calc(100% - 1px)!important;width:176px!important}.table-toolbar{align-items:stretch!important}.table-search{max-width:none!important;flex-basis:100%!important}.table-result-count{margin-left:0!important}}
+
 </style>
 </head>
 
@@ -2444,9 +2494,39 @@ function table(target, rows, cols, module) {
     cols: cols,
     module: module || '',
     filters: old ? old.filters : {},
-    filterOpen: old ? old.filterOpen : {}
+    filterOpen: old ? old.filterOpen : {},
+    globalQuery: old ? old.globalQuery || '' : '',
+    statusFilter: old ? old.statusFilter || '' : '',
+    page: old ? old.page || 1 : 1,
+    pageSize: old ? old.pageSize || 10 : 10
   };
-
+  renderTable(target);
+}
+function getFilteredTableRows(st) {
+  const q = String(st.globalQuery || '').trim().toLowerCase();
+  return (st.rows || []).filter(r => {
+    if (q && !st.cols.some(c => String(r[c[0]] == null ? '' : r[c[0]]).toLowerCase().includes(q))) return false;
+    if (st.statusFilter && String(r.Status || '').toUpperCase() !== st.statusFilter) return false;
+    return st.cols.every(c => {
+      const f = String(st.filters[c[0]] || '').toLowerCase().trim();
+      return !f || String(r[c[0]] == null ? '' : r[c[0]]).toLowerCase().includes(f);
+    });
+  });
+}
+function setTableSearch(target, value) {
+  const st = TABLE_STATE[target];
+  if (!st) return;
+  st.globalQuery = value;
+  st.page = 1;
+  renderTable(target);
+  const input = $(target).querySelector('.table-search-input');
+  if (input) { input.focus(); input.setSelectionRange(value.length, value.length); }
+}
+function setTableStatus(target, value) {
+  const st = TABLE_STATE[target];
+  if (!st) return;
+  st.statusFilter = value;
+  st.page = 1;
   renderTable(target);
 }
 
@@ -2485,14 +2565,9 @@ function formatCurrencyDisplay(value) {
 function renderTable(target) {
   const st = TABLE_STATE[target];
   if (!st) return;
-  const cols = st.cols, rows = st.rows;
-  if (st.pageSize == null) st.pageSize = 10;
-  if (st.page == null) st.page = 1;
-  const filtered = rows.filter(r => cols.every(c => {
-    const q = String(st.filters[c[0]] || '').toLowerCase().trim();
-    return !q || String(r[c[0]] == null ? '' : r[c[0]]).toLowerCase().includes(q);
-  }));
-  if (!rows.length) {
+  const cols = st.cols;
+  const filtered = getFilteredTableRows(st);
+  if (!st.rows.length) {
     $(target).innerHTML = '<p class="muted">Belum ada data.</p>';
     return;
   }
@@ -2501,7 +2576,14 @@ function renderTable(target) {
   st.page = Math.min(Math.max(1, Number(st.page) || 1), pageCount);
   const fromIndex = (st.page - 1) * pageSize;
   const pageRows = filtered.slice(fromIndex, fromIndex + pageSize);
-  let html = '<div class="tablewrap"><table><thead><tr>';
+  let html = '<div class="table-toolbar"><label class="table-search"><span>⌕</span><input class="table-search-input" type="search" placeholder="Cari berdasarkan ID, nama, atau nomor..." value="' + esc(st.globalQuery || '') + '" oninput="setTableSearch(\'' + target + '\',this.value)"></label>';
+  if (st.module && ['Issued','Received','Transfer'].includes(st.module)) {
+    html += '<label class="table-status-filter">Status: <select onchange="setTableStatus(\'' + target + '\',this.value)"><option value="">Semua</option>' +
+      ['PENDING','APPROVED','REJECTED'].map(v => '<option value="' + v + '"' + (st.statusFilter === v ? ' selected' : '') + '>' + v + '</option>').join('') +
+      '</select></label>';
+  }
+  html += '<span class="table-result-count">' + filtered.length.toLocaleString('id-ID') + ' data</span></div>';
+  html += '<div class="tablewrap"><table><thead><tr>';
   html += cols.map(c =>
     '<th>' + esc(c[1]) + ' <button class="filter-toggle" title="Filter ' +
     esc(c[1]) + '" onclick="toggleColumnFilter(\'' + target + '\',\'' + c[0] +
@@ -2527,7 +2609,7 @@ function renderTable(target) {
       html += '<td' + (currencyField ? ' class="currency-cell"' : '') + '>' + esc(displayValue) + '</td>';
     });
     if (['Issued','Received','Transfer'].includes(st.module)) {
-      html += '<td>' + esc(r.Status) + '</td><td class="actions">';
+      html += '<td><span class="status-pill status-' + esc(String(r.Status || 'pending').toLowerCase()) + '">' + esc(r.Status || 'PENDING') + '</span></td><td class="actions">';
       if (r.Status !== 'APPROVED' || String(CURRENT_ROLE).toLowerCase() === 'admin') {
         html += '<button class="btn gray mini" onclick="editTx(\'' + st.module + '\',\'' + r.Header_ID + '\')">Edit</button>' +
           '<button class="btn red mini" onclick="removeTx(\'' + st.module + '\',\'' + r.Header_ID + '\')">Delete</button>';
@@ -2614,14 +2696,7 @@ function exportTable(target, type) {
 
   if (!st) return;
 
-  const visible = st.rows.filter(r => st.cols.every(c => {
-    const q = String(st.filters[c[0]] || '')
-      .toLowerCase().trim();
-
-    return !q ||
-      String(r[c[0]] == null ? '' : r[c[0]])
-        .toLowerCase().includes(q);
-  }));
+  const visible = getFilteredTableRows(st);
 
   const headers = st.cols.map(c => c[1]);
 

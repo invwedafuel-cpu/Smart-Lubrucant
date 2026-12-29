@@ -1592,6 +1592,66 @@ main{padding:20px 22px 26px!important;overflow-y:auto!important;overflow-x:hidde
  .page-controls label{margin-left:0!important}
 }
 
+
+/* ===== SMA clean dashboard, grouped hover navigation and table pagination ===== */
+:root{--ui-bg:#f5f7fb;--ui-ink:#172b4d;--ui-blue:#2864d9;--ui-border:#e1e6ef}
+body{background:var(--ui-bg)!important;color:#172033!important}
+.top{background:#fff!important;color:#172b4d!important;border-bottom:1px solid var(--ui-border);box-shadow:0 2px 10px #10264a0a}
+.top-search{background:#f8fafc!important;border-color:#dce3ed!important}
+.top-search input{color:#24364d!important}
+.top-notify{background:#fff!important;color:#29415f!important;border-color:#dce3ed!important}
+.top-profile{color:#24364d!important}
+.layout{min-height:calc(100vh - 58px)}
+aside#nav{background:#102f5c!important;width:220px;overflow:visible!important;padding:16px 10px!important;z-index:120}
+aside#nav .sidebar-brand{margin-bottom:18px!important}
+aside#nav .sidebar-section-label{color:#91b4df!important;font-size:10px!important;letter-spacing:1.8px;font-weight:800;padding:12px 12px 8px}
+aside#nav button,aside#nav .nav-link{color:#e5eefb!important;border:1px solid transparent!important;border-radius:9px!important;padding:12px 13px!important;margin:3px 0!important;font-size:12px!important;font-weight:650!important;transition:background .16s ease,color .16s ease}
+aside#nav button:hover,aside#nav .nav-link:hover{background:#1c477d!important;color:#fff!important;transform:none!important}
+aside#nav button.active{background:#1677e8!important;color:#fff!important;box-shadow:0 5px 14px #061c3c55!important}
+.nav-group{position:relative;margin:4px 0}
+.nav-group-trigger{display:flex!important;align-items:center;justify-content:space-between;width:100%;text-align:left}
+.nav-chevron{font-size:18px;opacity:.75;transition:transform .16s ease}
+.nav-group:hover>.nav-group-trigger .nav-chevron,.nav-group:focus-within>.nav-group-trigger .nav-chevron{transform:rotate(90deg)}
+.nav-submenu{display:none;position:absolute;left:calc(100% + 8px);top:0;width:190px;padding:8px;background:#fff;border:1px solid #dce4ef;border-radius:12px;box-shadow:0 14px 34px #10264a26;z-index:300}
+.nav-group:hover>.nav-submenu,.nav-group:focus-within>.nav-submenu{display:block}
+.nav-submenu button,.nav-submenu .nav-link{display:block!important;width:100%;color:#263c59!important;background:transparent!important;text-align:left;padding:10px 12px!important;margin:2px 0!important;border-radius:8px!important;font-size:12px!important}
+.nav-submenu button:hover,.nav-submenu .nav-link:hover{background:#edf4ff!important;color:#1459b7!important}
+.nav-submenu .nav-link{box-sizing:border-box;text-decoration:none}
+aside#nav .sidebar-account{margin-top:auto}
+main{background:#f5f7fb!important;padding:24px clamp(16px,2.4vw,32px)!important}
+h2{color:#172b4d!important;font-size:24px!important;font-weight:750!important}
+h3{color:#172b4d!important}
+.card{background:#fff!important;color:#172033!important;border:1px solid #e0e6ef!important;border-radius:12px!important;box-shadow:0 2px 8px #1b35500a!important}
+.card small{color:#6b7d91!important}
+.card strong{color:#183b63!important}
+.dash-welcome{background:transparent!important;border-bottom:1px solid #e2e7ef;padding:0 0 16px!important;margin:0 0 16px!important;position:static!important;box-shadow:none!important}
+.dash-welcome h2{color:#172b4d!important}
+.dash-kicker{color:#547ba8!important}
+.dash-subtitle{color:#718096!important}
+.dash-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:16px 0!important}
+.dash-metrics .card{min-height:105px;padding:16px!important}
+.dash-metrics .card strong{font-size:25px!important}
+.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+.dash-panel{padding:16px!important;min-width:0}
+.dash-panel.dash-wide{grid-column:span 2}
+.panel-heading h3{font-size:15px!important}
+.chart-area{min-height:210px}
+.tablewrap{width:100%!important;max-height:none!important;height:auto!important;overflow-x:auto!important;overflow-y:visible!important;background:#fff!important;border:1px solid #dfe5ee!important;border-radius:10px!important;box-shadow:none!important;scrollbar-width:thin}
+.tablewrap table{min-width:1050px!important;width:100%!important;border-collapse:separate!important;border-spacing:0!important}
+.tablewrap th{position:static!important;background:#f2f6fb!important;color:#42566f!important;font-size:11px!important;font-weight:750!important;padding:12px 10px!important;white-space:nowrap!important;border-bottom:1px solid #dfe5ee!important}
+.tablewrap td{background:#fff!important;color:#26364a!important;font-size:12px!important;padding:11px 10px!important;line-height:1.4!important;border-bottom:1px solid #edf0f5!important;vertical-align:middle}
+.tablewrap tbody tr:nth-child(even) td{background:#fafbfd!important}
+.tablewrap tbody tr:hover td{background:#f0f6ff!important}
+.table-pagination{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;background:#fff!important;border:1px solid #e0e6ef!important;border-top:0!important;border-radius:0 0 10px 10px!important;padding:12px 15px!important;color:#64748b!important;font-size:12px!important}
+.page-controls{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap}
+.page-controls button,.page-controls select{background:#fff!important;color:#334155!important;border:1px solid #d7e0eb!important;border-radius:7px!important;padding:7px 10px!important}
+.page-controls button:disabled{opacity:.4}
+.page-indicator{font-weight:700;color:#245cb0}
+.approval-panel{background:#fff!important;border:1px solid #e0e6ef!important}
+.approval-panel input{background:#fff!important;color:#24364d!important;border-color:#d7e0eb!important}
+@media(max-width:900px){.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dash-grid{grid-template-columns:1fr!important}.dash-panel.dash-wide{grid-column:span 1}}
+@media(max-width:650px){aside#nav{width:190px!important}.nav-submenu{left:auto;right:calc(100% + 8px)}main{padding:16px 10px!important}.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dash-metrics .card{padding:12px!important}.dash-metrics .card strong{font-size:20px!important}.table-pagination{align-items:flex-start}}
+
 </style>
 </head>
 
@@ -1629,34 +1689,37 @@ main{padding:20px 22px 26px!important;overflow-y:auto!important;overflow-x:hidde
   <!-- NAVIGATION -->
   <aside id="nav">
     <div class="sidebar-brand"><img class="sidebar-brand-logo" src="https://media.licdn.com/dms/image/v2/C560BAQE_H3VSdT-V5g/company-logo_200_200/company-logo_200_200/0/1630662699314/pt_samudera_mulia_abadi_logo?e=2147483647&v=beta&t=2AegiZHqk5A1VNL922l4d4WEB2WpELKi6-eVaZ1PFOo" alt="Logo SMA" referrerpolicy="no-referrer"><div><strong>Smart Lubricant</strong><b>Inventory</b></div></div>
-    <div class="sidebar-section-label">MAIN MENU</div>
+    <div class="sidebar-section-label">NAVIGASI</div>
     <button class="active" data-page="Dashboard">⌂ &nbsp; Dashboard</button>
-    <button data-page="Issued">Issued</button>
-    <button data-page="Received">Received</button>
-    <button data-page="Transfer">Transfer Stock</button>
-    <button data-page="Stock">Stock</button>
-    <button data-page="Item" class="admin-only">List Item</button>
-    <button data-page="Price" class="admin-only">List PO Price</button>
-    <button data-page="Storage" class="admin-only">Data Storage</button>
-    <button data-page="Users" class="admin-only">Manajemen User</button>
 
-    <a class="nav-link admin-only"
-       href="https://script.google.com/macros/s/AKfycbyO0T5C9UdtRySPAyzjkfAJ0I_bKWaE4SqEqVyb9AlMXwoYjfQiz9mTUvAr8bf5heAoEw/exec"
-       target="_blank" rel="noopener noreferrer">
-      📋 Order Monitoring ↗
-    </a>
+    <div class="nav-group" tabindex="0">
+      <button type="button" class="nav-group-trigger">⇄ &nbsp; Transaksi <span class="nav-chevron">›</span></button>
+      <div class="nav-submenu">
+        <button data-page="Issued">Issued</button>
+        <button data-page="Received">Received</button>
+        <button data-page="Transfer">Transfer Stock</button>
+        <button data-page="Stock">Stock</button>
+      </div>
+    </div>
 
-    <a class="nav-link admin-only"
-       href="https://script.google.com/macros/s/AKfycbyucKh-XJuV6oi3rI8C8_wYOM8EuJ14IYXT9MZ_LX8rTPUM94rmngbrLWoCxeaHmuo2/exec"
-       target="_blank" rel="noopener noreferrer">
-      📊 Readiness Monitor ↗
-    </a>
+    <div class="nav-group admin-only" tabindex="0">
+      <button type="button" class="nav-group-trigger">▦ &nbsp; Master Update <span class="nav-chevron">›</span></button>
+      <div class="nav-submenu">
+        <button data-page="Item" class="admin-only">List Item</button>
+        <button data-page="Price" class="admin-only">List PO Price</button>
+        <button data-page="Storage" class="admin-only">Data Storage</button>
+        <button data-page="Users" class="admin-only">Management User</button>
+      </div>
+    </div>
 
-    <a class="nav-link admin-only"
-       href="https://script.google.com/macros/s/AKfycbyPiMzbP38vbpSJfH5z3ik3FsoX8umB9Skbt-cbisBGDAZFrH4qBc68gLboIkP_X4TtRw/exec"
-       target="_blank" rel="noopener noreferrer">
-      📊 Min Max Monitor ↗
-    </a>
+    <div class="nav-group admin-only" tabindex="0">
+      <button type="button" class="nav-group-trigger">◷ &nbsp; Monitor Request <span class="nav-chevron">›</span></button>
+      <div class="nav-submenu">
+        <a class="nav-link" href="https://script.google.com/macros/s/AKfycbyO0T5C9UdtRySPAyzjkfAJ0I_bKWaE4SqEqVyb9AlMXwoYjfQiz9mTUvAr8bf5heAoEw/exec" target="_blank" rel="noopener noreferrer">Order Monitor ↗</a>
+        <a class="nav-link" href="https://script.google.com/macros/s/AKfycbwRCDtY5_8OaoNN46b5angWRuaMq7le1j4fT299ErXCji4CYR0Ru_3zYVbuw_ezcq1Y/exec" target="_blank" rel="noopener noreferrer">Readiness ↗</a>
+        <a class="nav-link" href="https://script.google.com/macros/s/AKfycbPiMzbP38vbpSJfH5z3ik3FsoX8umB9Skbt-cbisBGDAZFrH4qBc68gLboIkP_X4TtRw/exec" target="_blank" rel="noopener noreferrer">Min Max ↗</a>
+      </div>
+    </div>
     <div class="sidebar-account"><img class="sidebar-mini-logo" src="https://media.licdn.com/dms/image/v2/C560BAQE_H3VSdT-V5g/company-logo_200_200/company-logo_200_200/0/1630662699314/pt_samudera_mulia_abadi_logo?e=2147483647&v=beta&t=2AegiZHqk5A1VNL922l4d4WEB2WpELKi6-eVaZ1PFOo" alt="SMA"><div class="sidebar-user-meta"><strong id="sidebarUser">User</strong><small id="sidebarRole">Inventory</small></div></div>
     <button type="button" class="sidebar-logout" onclick="doLogout()">⇥ &nbsp; LOGOUT</button>
   </aside>

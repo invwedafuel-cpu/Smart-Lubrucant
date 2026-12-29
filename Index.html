@@ -1480,6 +1480,118 @@ main{padding:20px 22px 26px!important;overflow-y:auto!important;overflow-x:hidde
  .page-controls{width:100%!important}
  .page-controls label{margin-left:auto!important}
 }
+
+/* ===== REFERENCE-INSPIRED DASHBOARD + PAGINATED TRANSACTION TABLES ===== */
+#Dashboard{color:#172b45!important}
+#Dashboard .dash-welcome{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ margin:0 0 15px!important;padding:4px 2px 12px!important;background:transparent!important;
+ border-bottom:1px solid #e1e7ef!important;box-shadow:none!important;
+}
+#Dashboard .dash-kicker{font-size:10px!important;letter-spacing:1.8px!important;font-weight:800!important;color:#52779b!important}
+#Dashboard .dash-welcome h2{font-size:24px!important;color:#172b45!important;font-weight:800!important}
+#Dashboard .dash-subtitle{font-size:12px!important;color:#718096!important}
+#Dashboard .cards.dash-metrics{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:12px!important;margin:0 0 14px!important;
+}
+#Dashboard .cards.dash-metrics>.metric-card{
+ position:relative!important;min-width:0!important;min-height:104px!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ padding:15px 17px!important;border:1px solid #e1e7ef!important;border-radius:12px!important;
+ box-shadow:0 2px 8px #1b35500b!important;overflow:hidden!important;
+}
+#Dashboard .cards.dash-metrics>.metric-card:nth-child(1){background:linear-gradient(120deg,#2488ee,#1266d6)!important;border:0!important}
+#Dashboard .cards.dash-metrics>.metric-card:nth-child(2){background:linear-gradient(120deg,#22bd91,#0c9875)!important;border:0!important}
+#Dashboard .cards.dash-metrics>.metric-card:nth-child(3){background:linear-gradient(120deg,#ffb72e,#ed8d12)!important;border:0!important}
+#Dashboard .cards.dash-metrics>.metric-card:nth-child(4){background:linear-gradient(120deg,#9970ef,#6847d6)!important;border:0!important}
+#Dashboard .cards.dash-metrics>.metric-card:nth-child(n+5){background:#fff!important;border:1px solid #e1e7ef!important}
+#Dashboard .cards.dash-metrics>.metric-card:nth-child(-n+4) small,
+#Dashboard .cards.dash-metrics>.metric-card:nth-child(-n+4) strong,
+#Dashboard .cards.dash-metrics>.metric-card:nth-child(-n+4) span{color:#fff!important}
+#Dashboard .cards.dash-metrics>.metric-card small{font-size:10px!important;letter-spacing:.45px!important;font-weight:800!important}
+#Dashboard .cards.dash-metrics>.metric-card strong{font-size:25px!important;margin:7px 0 3px!important;line-height:1.15!important}
+#Dashboard .cards.dash-metrics>.metric-card span{font-size:10px!important}
+#Dashboard .dash-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:13px!important;margin-top:0!important;align-items:stretch!important;
+}
+#Dashboard .dash-panel{
+ min-width:0!important;min-height:205px!important;padding:15px!important;
+ background:#fff!important;border:1px solid #e1e7ef!important;border-radius:12px!important;
+ box-shadow:0 2px 9px #1b35500b!important;overflow:hidden!important;
+}
+#Dashboard .dash-grid>.dash-wide{grid-column:span 2!important;min-height:270px!important}
+#Dashboard .panel-heading{margin-bottom:11px!important}
+#Dashboard .panel-heading h3{font-size:13px!important;font-weight:800!important;color:#1e293b!important}
+#Dashboard .panel-heading p{font-size:10px!important;color:#718096!important;margin-top:4px!important}
+#Dashboard .live-label{background:#eaf6f1!important;color:#27856b!important;border:0!important}
+#Dashboard .chart-area{min-height:145px!important;max-width:100%!important;overflow:hidden!important}
+#Dashboard .dash-panel svg{max-width:100%!important;height:auto!important}
+#Dashboard .storage-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#Dashboard .storage-tile{padding:12px!important;border-radius:9px!important}
+#Dashboard .storage-tile strong{font-size:23px!important}
+#Dashboard .activity-list{max-height:210px!important;overflow:auto!important}
+#Dashboard .bar-track{border-radius:20px!important}
+#Dashboard .bar-fill{border-radius:20px!important}
+#Dashboard .dash-panel .muted{color:#718096!important}
+@media(max-width:1050px){
+ #Dashboard .cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #Dashboard .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #Dashboard .dash-grid>.dash-wide{grid-column:1/-1!important}
+}
+@media(max-width:650px){
+ #Dashboard .cards.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #Dashboard .cards.dash-metrics>.metric-card{min-height:92px!important;padding:12px!important}
+ #Dashboard .cards.dash-metrics>.metric-card strong{font-size:20px!important}
+ #Dashboard .dash-grid{grid-template-columns:1fr!important}
+ #Dashboard .dash-grid>.dash-wide{grid-column:1!important}
+}
+/* Transaction tables: keep horizontal scrollbar; use page controls, never a vertical table scrollbar. */
+.tablewrap{
+ display:block!important;width:100%!important;max-width:100%!important;
+ max-height:none!important;height:auto!important;overflow-x:auto!important;overflow-y:visible!important;
+ overscroll-behavior-x:contain!important;scrollbar-gutter:stable!important;
+}
+.tablewrap table{
+ width:max-content!important;min-width:100%!important;table-layout:auto!important;
+ border-collapse:separate!important;border-spacing:0!important;
+}
+.tablewrap thead th{position:sticky!important;top:0!important;z-index:3!important}
+.tablewrap .filterrow th{position:static!important;top:auto!important;z-index:1!important}
+.tablewrap th,.tablewrap td{
+ max-width:185px!important;min-width:66px!important;
+ padding:9px 10px!important;font-size:11px!important;line-height:1.35!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;vertical-align:middle!important;
+}
+.tablewrap th{font-size:10px!important;font-weight:800!important;letter-spacing:.1px!important}
+.tablewrap td.currency-cell{min-width:105px!important;white-space:normal!important}
+.tablewrap .colfilter{min-width:65px!important;max-width:145px!important}
+.table-pagination{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:wrap!important;gap:12px!important;width:100%!important;
+ padding:12px 15px!important;margin:0!important;background:#fff!important;
+ border:1px solid #e1e7ef!important;border-top:0!important;border-radius:0 0 11px 11px!important;
+ color:#64748b!important;font-size:11px!important;
+}
+.page-controls{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important;flex-wrap:wrap!important}
+.page-controls button,.page-controls select{
+ min-height:32px!important;padding:6px 10px!important;border:1px solid #d7e0e9!important;
+ border-radius:7px!important;background:#fff!important;color:#334155!important;font-size:11px!important;
+}
+.page-controls button:disabled{opacity:.4!important;cursor:not-allowed!important}
+.page-controls .page-indicator{min-width:48px!important;text-align:center!important;color:#1d4ed8!important;font-weight:800!important}
+.page-controls label{display:flex!important;align-items:center!important;gap:6px!important;margin-left:8px!important;color:#64748b!important}
+.tablewrap::-webkit-scrollbar{height:10px!important;width:0!important}
+.tablewrap::-webkit-scrollbar:vertical{display:none!important;width:0!important}
+.tablewrap::-webkit-scrollbar-thumb{background:#91b6c9!important;border:2px solid #f4f8fb!important;border-radius:12px!important}
+.tablewrap::-webkit-scrollbar-track{background:#edf3f7!important}
+@media(max-width:700px){
+ .table-pagination{align-items:flex-start!important}
+ .page-controls{justify-content:flex-start!important}
+ .page-controls label{margin-left:0!important}
+}
+
 </style>
 </head>
 
